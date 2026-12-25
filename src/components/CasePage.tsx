@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import type { CaseStudy } from '../i18n/content';
 import { useLang } from '../i18n/lang';
 import { caseHref } from '../routing/useHashRoute';
-import { chapterOf } from '../truck/chapters';
-import { groundOf } from '../truck/ground';
-import { TruckStage } from '../truck/TruckStage';
+import { chapterOf } from '../stage/chapters';
+import { groundOf } from '../stage/ground';
+import { Stage } from '../stage/Stage';
 import { Flow } from './flow/Flow';
 import './flow/flow.css';
 
@@ -52,7 +52,7 @@ export function CasePage({ id }: { id: string }) {
   return (
     <main className="cs" aria-labelledby="cs-title">
       <div className="journey">
-        <TruckStage key={id} chapters={stops} />
+        <Stage key={id} chapters={stops} />
         <header className="stop" data-chapter style={groundOf(stops[0])}>
           <div className="wrap">
             <div className="stop-copy">

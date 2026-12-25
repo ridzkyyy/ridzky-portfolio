@@ -1,9 +1,9 @@
 import { CONTENT, EMAIL, type CaseStudy } from '../i18n/content';
 import { useLang } from '../i18n/lang';
 import { caseHref } from '../routing/useHashRoute';
-import { HERO, chapterOf } from '../truck/chapters';
-import { groundOf } from '../truck/ground';
-import { TruckStage } from '../truck/TruckStage';
+import { HERO, chapterOf } from '../stage/chapters';
+import { groundOf } from '../stage/ground';
+import { Stage } from '../stage/Stage';
 
 // The order of cases is the same in both languages, so the stage never rebuilds on a language switch.
 const STOPS = [HERO, ...CONTENT.en.work.items.map((item) => chapterOf(item.id))];
@@ -69,12 +69,12 @@ function Stop({ item }: { item: CaseStudy }) {
   );
 }
 
-/** One truck, followed through every system I built. */
+/** The opening truck, then the devices behind each system. */
 export function Journey() {
   const { t } = useLang();
   return (
     <div className="journey">
-      <TruckStage chapters={STOPS} />
+      <Stage chapters={STOPS} />
       <Hero />
       <main id="work">
         {t.work.items.map((item) => (

@@ -1,7 +1,7 @@
 import { EMAIL, GITHUB, LINKEDIN } from '../i18n/content';
 import { useLang } from '../i18n/lang';
-import { CLOSE } from '../truck/chapters';
-import { groundOf } from '../truck/ground';
+import { CLOSE } from '../stage/chapters';
+import { groundOf } from '../stage/ground';
 
 export function Footer() {
   const { t } = useLang();
