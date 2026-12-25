@@ -48,7 +48,7 @@ export function TruckStage({ chapters }: { chapters: Chapter[] }) {
         const edge = (1 - raw) * height;
         const above = i === 0 ? 'transparent' : chapters[i].ground;
         host.style.background = portrait.matches ? `linear-gradient(${above} ${edge}px, ${chapters[j].ground} ${edge}px)` : '';
-        journey.style.setProperty('--shown', String(Math.max(0, 1 - scrollY / (height * 0.35))));
+        journey.style.setProperty('--shown', String(Math.max(0, 1 - scrollY / (height * 0.25))));
         truck.show(chapters[i], chapters[j], still ? Math.round(raw) : smooth(raw));
       };
       const resize = () => {

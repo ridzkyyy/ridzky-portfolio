@@ -26,7 +26,10 @@ export interface Chapter {
   pose: Pose;
 }
 
-const REST: Pose = { yaw: 0.6, pitch: 0.2, span: 11.5, lookX: -0.3, lookY: 2.5, at: 0.3, drive: 0, pings: 0, lanes: 0, intake: 0, beam: 0, explode: 0, van: 0 };
+/** Every chapter keeps the truck here, clear of the copy on the right. */
+export const CHAPTER_AT = 0.3;
+
+const REST: Pose = { yaw: 0.6, pitch: 0.2, span: 11.5, lookX: -0.3, lookY: 2.5, at: CHAPTER_AT, drive: 0, pings: 0, lanes: 0, intake: 0, beam: 0, explode: 0, van: 0 };
 const INK = '#16130d';
 const LIGHT = '#ffffff';
 

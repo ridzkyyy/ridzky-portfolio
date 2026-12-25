@@ -29,7 +29,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { buildBoxTruck } from './boxTruck';
 import { buildHaulTruck, WHEEL } from './haulTruck';
 import { makeMaterials } from './kit';
-import { mixPose, type Chapter, type Pose } from './chapters';
+import { CHAPTER_AT, HERO, mixPose, type Chapter, type Pose } from './chapters';
 
 export interface TruckScene {
   /** Draws the truck `t` of the way from one chapter to the next. */
@@ -229,10 +229,12 @@ export function createTruckScene(canvas: HTMLCanvasElement, still: boolean): Tru
 
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    const hero = !band && p.at === 0.5;
+    // 1 on the first screen, 0 in the chapters, and in between while scrolling, so the framing never jumps.
+    const opening = band ? 0 : (p.at - CHAPTER_AT) / (HERO.pose.at - CHAPTER_AT);
+    const mix = (chapter: number, first: number) => chapter + (first - chapter) * opening;
     // Fit the span into the truck's share of the screen, both ways.
-    const shareX = band ? 1 : hero ? 0.8 : 0.6;
-    const shareY = hero ? Math.min(0.7, h * 0.0007) : 0.86;
+    const shareX = band ? 1 : mix(0.6, 0.8);
+    const shareY = mix(0.86, Math.min(0.7, h * 0.00075));
     const distance = Math.max(p.span / (shareX * (w / h)), (p.span * 0.6) / shareY) / (2 * HALF_TAN);
     stage.rotation.y = -p.yaw + leanNow;
     // The truck drives in from the left once, on the first view.
@@ -241,7 +243,7 @@ export function createTruckScene(canvas: HTMLCanvasElement, still: boolean): Tru
     camera.position.set(from.x, from.y + Math.sin(p.pitch) * distance, from.z + Math.cos(p.pitch) * distance);
     camera.lookAt(from);
     const cx = band ? 0.5 : p.at;
-    const cy = band ? 0.58 : hero ? Math.min(0.47, (h - HERO_COPY + 100) / 2 / h) : 0.54;
+    const cy = band ? 0.58 : mix(0.54, Math.min(0.47, (h - HERO_COPY + 100) / 2 / h));
     camera.aspect = w / h;
     camera.setViewOffset(w, h, (0.5 - cx) * w, (0.5 - cy) * h, w, h);
     renderer.render(scene, camera);

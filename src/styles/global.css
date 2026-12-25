@@ -262,6 +262,8 @@ mark {
 }
 
 .hero-copy {
+  /* Fades as you scroll, before it reaches the truck. */
+  opacity: var(--shown, 1);
   position: relative;
   z-index: 2;
   display: grid;
@@ -651,10 +653,6 @@ mark {
 
   .stage {
     height: 48svh;
-  }
-
-  .hero-copy {
-    opacity: var(--shown, 1);
   }
 
   .hero-word {
