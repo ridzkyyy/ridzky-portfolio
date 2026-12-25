@@ -1,0 +1,64 @@
+.kitchen { background: #0f4a38; --soft: rgba(255, 255, 255, .74); }
+.kitchen-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: clamp(32px, 5vw, 90px); align-items: start; }
+.kitchen h3 { font-size: clamp(30px, 3.1vw, 50px); letter-spacing: -.035em; line-height: 1.05; }
+.meals { display: block; margin-top: clamp(16px, 1.8vw, 28px); }
+.meals span { display: flex; align-items: baseline; gap: 14px; font-size: clamp(22px, 1.8vw, 28px); font-weight: 500; letter-spacing: -.02em; }
+.meals b { font-weight: 500; font-size: clamp(72px, 8.4vw, 140px); line-height: 1; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.meals input { appearance: none; -webkit-appearance: none; display: block; width: 100%; height: 48px; margin: 6px 0 0; background: none; cursor: grab; touch-action: pan-y; }
+.meals input:active { cursor: grabbing; }
+.meals input { --fill: linear-gradient(90deg, #fff calc(17px + (100% - 34px) * var(--at)), rgba(255, 255, 255, .22) 0); }
+.meals input::-webkit-slider-runnable-track { height: 12px; border-radius: 9px; background: var(--fill); }
+.meals input::-moz-range-track { height: 12px; border-radius: 9px; background: var(--fill); }
+.meals input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 3px 14px rgba(0, 0, 0, .35); transition: transform .2s var(--out); }
+.meals input::-moz-range-thumb { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 14px rgba(0, 0, 0, .35); }
+.meals input:active::-webkit-slider-thumb { transform: scale(1.14); }
+.kitchen-try ul { container-type: inline-size; list-style: none; display: grid; gap: 4px; padding: 0; margin-top: clamp(14px, 1.6vw, 26px); }
+.kitchen-try li { display: grid; grid-template-columns: minmax(0, 8.4em) minmax(0, 1fr) auto; align-items: center; gap: 0 16px; min-height: 46px; }
+.kitchen-try li b { font-weight: 500; }
+.kitchen-try li span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.kitchen-try li em { grid-area: 1 / 3; min-width: 5.6em; padding: 4px 14px; border-radius: 99px; text-align: center; font-style: normal; font-weight: 500; font-size: 16px; background: rgba(255, 255, 255, .12); transition: background .25s, color .25s; }
+.kitchen-try li i { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #7fd6ae calc(var(--w) * 100%), rgba(255, 255, 255, .16) 0); }
+.kitchen-try .short i { background: var(--gold); }
+.kitchen-try .short em { background: var(--gold); color: #1b1304; }
+.kitchen-real .reel-shot { cursor: pointer; }
+.kitchen-real p { margin: 20px 0 22px; max-width: 34em; color: var(--soft); }
+.kitchen-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+.kitchen-real .more { padding: 9px 0; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+
+.guest { --mute: #6b5d4c; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: clamp(32px, 5vw, 90px); align-items: center; background: #efe6d8; color: #1d1712; }
+.guest h3 { font-size: clamp(34px, 4.1vw, 66px); letter-spacing: -.04em; line-height: 1.03; }
+.guest-side p { margin-top: 16px; color: var(--mute); }
+.guest label { display: block; margin-top: clamp(22px, 2.4vw, 36px); }
+.guest label span { display: block; margin-bottom: 8px; font-weight: 500; }
+.guest input { width: 100%; height: 62px; padding: 0 22px; border: 0; border-radius: 18px; background: #fff; font-size: 22px; box-shadow: inset 0 0 0 1.5px rgba(29, 23, 18, .16); transition: box-shadow .2s; }
+.guest input::placeholder { color: #857661; opacity: 1; }
+.guest input:focus { outline: none; box-shadow: inset 0 0 0 2.5px #1d1712; }
+.phones { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.7vw, 28px); padding: 0; }
+.phones p { margin-top: 14px; text-align: center; color: var(--mute); font-weight: 500; }
+.phone { container-type: inline-size; position: relative; aspect-ratio: 1 / 2; overflow: hidden; border-radius: clamp(20px, 2.2vw, 34px); background: #17100c; box-shadow: 0 24px 60px -24px rgba(48, 30, 12, .55); }
+.phone img { width: 100%; height: 100%; }
+.phone b, .phone span { position: absolute; left: 0; right: 0; translate: 0 -50%; text-align: center; white-space: nowrap; }
+.phone b { min-height: 1.2em; font: italic 400 min(6.7cqw, calc(190cqw / var(--n)))/1.2 "Cormorant Garamond", Georgia, serif; color: #f6efe2; letter-spacing: 0; }
+.opened b { top: 80.2%; }
+.pass b { top: 68.3%; }
+.inside b { top: 55.2%; font-style: normal; font-size: min(9.4cqw, calc(170cqw / var(--n))); background: linear-gradient(90deg, #f2dc9c, #cfa14a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.inside span { top: 61%; font: 300 4cqw/1.2 "Jost", "General Sans", sans-serif; color: #cbbfa9; }
+.inside::after { content: ""; position: absolute; left: 38%; right: 38%; top: 66.2%; height: 1px; background: linear-gradient(90deg, transparent, #d8b25c, transparent); }
+.pass a { position: absolute; left: 21.7%; top: 35.6%; width: 56.6%; aspect-ratio: 1; background: #f8f4ec; }
+.pass a svg { width: 100%; height: 100%; fill: #1a1512; }
+
+@media (max-width: 900px) {
+  .kitchen-in, .guest { grid-template-columns: minmax(0, 1fr); }
+  .kitchen-try li { grid-template-columns: 7em minmax(0, 1fr) auto; gap: 0 12px; }
+  .kitchen-try li span { white-space: nowrap; }
+  .kitchen-try li em { min-width: 4.9em; padding: 4px 11px; }
+  .kitchen-real .reel-shot { margin: 0 calc(var(--x) * -1 + 8px); width: calc(100% + var(--x) * 2 - 16px); }
+  .phones { display: flex; margin: 0 calc(var(--x) * -1); padding: 0 var(--x) 30px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .phones::-webkit-scrollbar { display: none; }
+  .phones li { flex: 0 0 min(66vw, 300px); scroll-snap-align: center; }
+}
+@container (max-width: 480px) {
+  .kitchen-try li { grid-template-columns: minmax(0, 1fr) auto; padding-top: 7px; }
+  .kitchen-try li span { grid-area: 2 / 1; padding-bottom: 7px; font-size: 16px; line-height: 1.3; }
+  .kitchen-try li em { grid-area: 1 / 2 / 3; }
+}
