@@ -232,7 +232,7 @@ export function createTruckScene(canvas: HTMLCanvasElement, still: boolean): Tru
     const hero = !band && p.at === 0.5;
     // Fit the span into the truck's share of the screen, both ways.
     const shareX = band ? 1 : hero ? 0.8 : 0.6;
-    const shareY = hero ? Math.min(0.7, (h - HERO_COPY - 90) / h) : 0.86;
+    const shareY = hero ? Math.min(0.7, h * 0.0007) : 0.86;
     const distance = Math.max(p.span / (shareX * (w / h)), (p.span * 0.6) / shareY) / (2 * HALF_TAN);
     stage.rotation.y = -p.yaw + leanNow;
     // The truck drives in from the left once, on the first view.
