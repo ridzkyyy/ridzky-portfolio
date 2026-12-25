@@ -1,8 +1,9 @@
+import './styles/base.css';
+import './styles/parts.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { LangProvider } from './i18n/lang';
-import './styles/global.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

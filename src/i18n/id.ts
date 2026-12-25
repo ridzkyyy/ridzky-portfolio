@@ -1,0 +1,352 @@
+import type { Content } from './types';
+import { STACK, REKAP_URL } from './shared';
+
+const money = (v: number) => `Rp${Math.abs(v).toFixed(1).replace('.', ',')} juta`;
+const num = (v: number) => v.toLocaleString('id-ID');
+const span = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} menit` : ''}` : `${m} menit`);
+const list = (a: string[]) => (a.length > 2 ? `${a.slice(0, -1).join(', ')}, dan ${a[a.length - 1]}` : a.join(' dan '));
+const lacks = { title: '', technician: 'nama teknisi', plate: 'pelat nomor', imei: 'nomor alat', sim: 'nomor kartu SIM', odometer: 'odometer', status: '', recorder: 'nama pencatat' };
+
+const rows: Record<string, [string, string]> = {
+  beras: ['Beras putih', 'Sisa 2.500 kg, batas aman 1.000.'],
+  telur: ['Telur ayam', 'Sisa 450 kg, batas aman 500. Perlu belanja.'],
+  ayam: ['Daging ayam', 'Sisa 150 kg, batas aman 200. Perlu belanja.'],
+  wortel: ['Wortel', 'Kedaluwarsa 5 April. Masak lebih dulu.'],
+  minyak: ['Minyak goreng', 'Sisa 320 liter. Aman.'],
+  kecap: ['Kecap manis', 'Sisa 50 liter. Aman.'],
+  kol: ['Kol putih', 'Kedaluwarsa 6 April. Masak lebih dulu.'],
+  rapat: ['Surat masuk', '29 September 2026'],
+  edaran: ['Surat masuk', '18 September 2026'],
+  balasan: ['Surat keluar', '2 September 2026'],
+  laporan: ['Surat keluar', '1 September 2026'],
+  bmn: ['Surat masuk', '27 Agustus 2026'],
+  nota: ['Surat masuk', '14 Juli 2026'],
+  tugas: ['Surat keluar', '20 Juni 2026'],
+  sosialisasi: ['Surat masuk', '6 Mei 2026'],
+};
+
+export const id: Content = {
+  title: 'Ridzky Guntur | Aplikasi untuk kebun, dapur, pernikahan, kantor, dan truk',
+  description: 'Portofolio Ridzky Guntur, manajer proyek teknis dan pengembang aplikasi di Jakarta. Sebagian proyek dikerjakan sendiri, sebagian bersama tim.',
+  nav: { work: 'Proyek', ai: 'AI', about: 'Tentang', contact: 'Hubungi', other: 'EN', otherLabel: 'Read in English' },
+  open: {
+    hello: 'Halo, saya Ridzky.',
+    words: { kebun: 'kebun', dapur: 'dapur', nikahan: 'pernikahan', kantor: 'kantor', truk: 'truk' },
+    joins: ['Saya membuat aplikasi untuk ', ', ', ', ', ', ', ', dan ', '.'],
+    blurb: {
+      kebun: 'Peta laba kebun sawit, masih prototipe. Makin tinggi bloknya, makin besar labanya. Blok merah merugi.',
+      dapur: 'Stok dapur makan siang sekolah di rekapmbg.id, produk yang saya kerjakan sendiri.',
+      nikahan: 'Undangan pernikahan saya sendiri. Setiap tamu mendapat satu tautan dan satu kode QR.',
+      kantor: 'Arsip surat dan daftar barang untuk kantor dinas.',
+      truk: 'Perjalanan satu truk selama 24 jam, sekitar 550 km dari Sumatra Selatan ke Jawa.',
+    },
+    hint: { kebun: 'Pilih satu blok', dapur: 'Pilih satu baris', nikahan: 'Putar cincinnya', kantor: 'Pilih satu surat', truk: 'Geser jamnya' },
+    alt: {
+      kebun: 'Peta satelit kebun sawit dalam 3D. Tinggi setiap blok menunjukkan labanya, satu blok berwarna merah',
+      dapur: 'Daftar stok dapur dari dekat, satu baris terlihat tajam dan sisanya kabur',
+      nikahan: 'Dua cincin emas berputar di bawah kubah, halaman pembuka undangan',
+      kantor: 'Daftar surat kantor dari dekat, satu surat terlihat tajam dan sisanya kabur',
+      truk: 'Peta satelit Sumatra dalam 3D dengan rute satu truk berwarna kuning',
+    },
+    look: 'Pilihan peta', profit: 'Laba', harvest: 'Panen', clock: 'Jam', pause: 'Jeda', play: 'Putar',
+    say: (f) => {
+      if (f.on === 'kebun') return [`Blok ${f.block}, ${num(f.hectares)} hektare`, f.view === 'profit' ? `${f.profit < 0 ? 'Rugi' : 'Laba'} ${money(f.profit)} per hektare setahun` : f.tons ? `Panen hari ini ${num(f.tons)} ton` : 'Tidak dipanen hari ini'];
+      if (f.on === 'truk') return [`Pukul ${f.clock}`, f.parked ? `Parkir ${span(f.parked)}` : `Sudah menempuh ${num(f.km)} km`];
+      return rows[f.row];
+    },
+  },
+  wall: {
+    title: 'Proyek yang pernah saya kerjakan.',
+    text: 'Sebagian saya kerjakan sendiri, sebagian bersama tim. Data perusahaan di gambar sudah dikaburkan atau diganti dengan contoh.',
+    kinds: 'Jenis proyek', filters: { all: 'Semua', road: 'Kendaraan', site: 'Kebun dan tambang', ai: 'AI', daily: 'Kantor dan sehari-hari', engine: 'Pengolahan data' },
+    close: 'Tutup', visit: 'Coba langsung', more: (n) => `Lihat ${n} proyek lainnya`, swipe: 'Geser gambarnya untuk melihat semua bagian.', large: 'Perbesar gambar',
+  },
+  shots: {
+    harvest: 'Keadaan kebun', 'harvest-late': 'Buah belum diangkut', 'harvest-haul': 'Rute truk', 'harvest-advice': 'Saran tindakan', 'harvest-foreman': 'Ponsel mandor',
+    safety: 'Klip alarm', 'safety-list': 'Ringkasan truk',
+  },
+  work: {
+    fleet: { name: 'Pelacakan armada', kind: 'Dipakai setiap hari', what: 'Riwayat satu truk selama 24 jam: rute, tempat parkir, dan setiap kejadian di jalan. Sistem ini menampung lebih dari 20.000 alat.' },
+    erp: { name: 'ERP kantor', kind: 'Dipakai setiap hari', what: 'Penjualan, jadwal, gudang, tagihan, dan urusan karyawan dalam satu sistem.' },
+    video: { name: 'Kamera kendaraan', kind: 'Dipakai setiap hari', what: 'Kamera dari banyak kendaraan terlihat di satu layar, baik kamera jalan maupun kamera kabin.' },
+    bot: { name: 'Bot WhatsApp untuk ERP', kind: 'Dipakai setiap hari', what: 'Teknisi mengirim laporan lewat WhatsApp. Bot membacanya, bertanya jika ada yang kurang, lalu mengisi ERP. Laporan yang meragukan diperiksa orang di layar ini.' },
+    harvest: { name: 'Aplikasi kebun sawit', kind: 'Prototipe', what: 'Menunjukkan blok yang sudah dipanen, buah yang belum diangkut, dan truk yang terdekat. Mandor tetap bisa mencatat tanpa sinyal.' },
+    hub: { name: 'Penghubung alat GPS', kind: 'Dipakai setiap hari', what: 'Membaca 73 format data alat GPS dan mengubahnya menjadi satu format.' },
+    rekap: { name: 'rekapmbg.id', kind: 'Produk sendiri', what: 'Membantu dapur makan bergizi gratis mengatur menu, belanja, masak, pengiriman, dan laporan keuangan.' },
+    fatigue: { name: 'Pemeriksa kantuk', kind: 'AI, dipakai setiap hari', what: 'Memeriksa klip di balik setiap alarm kantuk dan menahan alarm yang keliru.' },
+    control: { name: 'Peta tambang 3D', kind: 'Peta posisi terkini', what: 'Truk bergerak di atas bentuk tanah yang sebenarnya. Dibuat untuk layar besar di ruang kontrol.' },
+    wedding: { name: 'Undangan pernikahan', kind: 'Proyek pribadi', what: 'Setiap tamu mendapat tautan dan kode QR. Kodenya dipindai di pintu masuk, lalu tamu tercatat hadir. Ada juga bilik foto untuk tamu.' },
+    office: { name: 'Arsip kantor dinas', kind: 'Aplikasi web', what: 'Surat masuk, surat keluar, dan daftar barang kantor yang mudah dicari.' },
+    'mcp-lab': { name: 'MCP Lab', kind: 'Kode terbuka, bisa dicoba', what: 'MCP adalah cara asisten AI memakai aplikasi lain, misalnya untuk melihat cuaca. Halaman ini untuk mencobanya tanpa menulis kode.' },
+    safety: { name: 'Pemeriksaan alarm', kind: 'Aplikasi web', what: 'Petugas menonton klip alarm, menandainya benar atau keliru, lalu menelepon sopir jika perlu.' },
+    payload: { name: 'Timbangan muatan', kind: 'Android, bisa tanpa sinyal', what: 'Tablet di kabin truk membaca empat sensor untuk menimbang muatan. Tetap berfungsi saat tidak ada sinyal.' },
+    idle: { name: 'Peta truk menunggu', kind: 'Aplikasi web', what: 'Menunjukkan tempat truk menunggu dengan mesin menyala, dan berapa lama.' },
+    pipeline: { name: 'Penerima data GPS baru', kind: 'Sedang diuji', what: 'Alat GPS menghapus datanya setelah server menjawab. Sistem ini baru menjawab setelah datanya tersimpan.' },
+    'fleet-mcp': { name: 'fleet-mcp', kind: 'Kode terbuka, bisa dicoba', what: 'Asisten AI bisa menjawab di mana posisi truk. Tersedia armada simulasi untuk dicoba.' },
+    haul: { name: 'Catatan angkutan truk', kind: 'Aplikasi web', what: 'Setiap pengangkutan terlihat di garis waktu, lengkap dengan rute dan rata-rata muatannya.' },
+    support: { name: 'Kendaraan pendukung', kind: 'Peta posisi terkini', what: 'Peta dan putar ulang perjalanan kendaraan pendukung di tambang.' },
+    console: { name: 'Layar kamera', kind: 'Web dan ponsel', what: 'Empat kamera kendaraan, kecepatan, dan status mesinnya di satu layar. Bisa dibuka di ponsel dan tablet.' },
+    alarm: { name: 'Pengirim alarm', kind: 'Layanan otomatis', what: 'Mengirim alarm ke pemilik tambang. Yang gagal terkirim dicoba lagi sampai tersimpan.' },
+    trips: { name: 'Penghitung perjalanan', kind: 'Pengolahan data', what: 'Mengubah titik GPS menjadi perjalanan dan waktu berhenti.' },
+    canbus: { name: 'Pembaca data mesin', kind: 'Alat teknis', what: 'Membaca putaran mesin, suhu, dan bahan bakar langsung dari kabel data kendaraan.' },
+    bridges: { name: 'Penyalur data', kind: 'Layanan otomatis', what: 'Layanan kecil yang meneruskan data antara alat, basis data, dan sistem mitra.' },
+  },
+  erp: {
+    title: 'ERP kantor, dari penjualan sampai tagihan.',
+    text: 'ERP adalah satu aplikasi untuk semua urusan kantor. Dulu setiap tim mencatat di lembar kerjanya sendiri. Sekarang semuanya bekerja di satu sistem. Saya memimpin pembuatannya dan menulis sebagian besar kodenya. Ini contoh satu pesanan dari awal sampai selesai.',
+    list: 'Tahap pesanan', deck: 'Layar ERP, geser untuk pindah',
+    steps: [
+      { picture: 'erp-deal', name: 'Penjualan', what: 'Seorang pelanggan membutuhkan 12 GPS. Tim penjualan membuat penawarannya.' },
+      { picture: 'erp-quote', name: 'Persetujuan', what: 'Sistem memeriksa batas harganya, lalu atasan menyetujui di layar yang sama.' },
+      { picture: 'erp-plan', name: 'Jadwal pasang', what: 'Sistem mengusulkan teknisi terdekat yang masih punya waktu.' },
+      { picture: 'erp-stock', name: 'Gudang', what: 'Dua belas alat dikirim ke teknisi, lengkap dengan kartu SIM-nya.' },
+      { picture: 'erp-unit', name: 'Pemasangan', what: 'Setiap alat punya riwayat, sejak di gudang sampai terpasang di mobil.' },
+      { picture: 'erp-handover', name: 'Serah terima', what: 'Pelanggan menandatangani setelah pemasangan selesai. Setelah itu pesanan bisa ditagih.' },
+      { picture: 'erp-invoice', name: 'Tagihan', what: 'Enam pemeriksaan berjalan otomatis sebelum tagihan dikirim. Di sini tagihannya ditahan karena satu alat belum aktif.' },
+      { picture: 'erp-renewal', name: 'Perpanjangan', what: 'Langganan yang hampir habis muncul 90, 60, dan 30 hari sebelumnya.' },
+    ],
+    more: 'Fitur lain di ERP ini',
+    features: [
+      { picture: 'erp-people', name: 'Kehadiran, cuti, dan gaji', what: 'Mulai dari jam masuk sampai slip gaji.' },
+      { picture: 'erp-hire', name: 'Mencari teknisi', what: 'Peta dan daftar menunjukkan kota yang belum punya teknisi. Yang paling membutuhkan ada di atas.' },
+      { picture: 'erp-safe', name: 'Pelaporan rahasia', what: 'Karyawan bisa melapor tanpa nama. Isinya dikunci di perangkat pengirim sebelum dikirim.' },
+      { picture: 'erp-help', name: 'Panduan', what: 'Ada lebih dari 130 panduan di dalam aplikasi. Di gambar ini, kata kontrak menemukan 18 panduan.' },
+    ],
+    story: 'Baca selengkapnya',
+  },
+  bot: {
+    title: 'Bot WhatsApp yang mengisi ERP.',
+    text: 'Teknisi mengirim laporan di grup. Bot membacanya, mengisi ERP, dan bertanya jika ada yang kurang. Coba ubah laporannya, lalu kirim.',
+    group: 'Grup pemasangan', members: 'Pak Tono, Sari, Bot ERP', name: 'Bot ERP', hello: 'Silakan kirim laporannya. Urutannya bebas.', typing: 'Bot sedang mengetik', write: 'Laporan pemasangan', send: 'Kirim laporan', again: 'Ubah laporan',
+    form: 'Pesanan 12 GPS', empty: 'Menunggu', saved: 'Tercatat', held: 'Ditahan', none: 'belum ada',
+    keys: { title: 'Jenis laporan', technician: 'Teknisi', plate: 'Pelat nomor', imei: 'Nomor alat', sim: 'Nomor kartu SIM', odometer: 'Odometer', status: 'Status', recorder: 'Dicatat oleh' },
+    samples: [
+      { name: 'Lengkap', text: 'Pemasangan GPS\nPak Tono\nB 1234 XYZ\n4901•••••••7518\n0812••••7890\n278 KM\nonline\nSari' },
+      { name: 'Tanpa kartu SIM', text: 'Pemasangan GPS\nPak Tono\nB 1234 XYZ\n4901•••••••7518\n278 KM\nonline\nSari' },
+      { name: 'Salah angka', text: 'Pemasangan GPS\nPak Tono\nB 1234 XYZ\n4901•••••••7510\n0812••••7890\n278 KM\nonline\nSari' },
+      { name: 'Belum tersambung', text: 'Pemasangan GPS\nPak Tono\nB 1234 XYZ\n4901•••••••7518\n0812••••7890\nodometer rusak\noffline\nSari' },
+    ],
+    km: (v) => (v ? `${num(+v)} km` : 'tidak terbaca'),
+    units: (n) => `${n} dari 12 terpasang`,
+    reply: (r) => {
+      const { imei = '', plate = '', odometer = '' } = r.found, lacking = r.missing.map((k) => lacks[k]).filter(Boolean);
+      if (r.missing.includes('title')) return 'Ini laporan apa, Pak? Tulis "Pemasangan GPS" di baris pertama.';
+      if (r.doubt === 'imei') return `Nomor alat ${imei} tidak ada di pesanan ini. Tolong periksa lagi stikernya, Pak.`;
+      if (r.doubt === 'odometer') return `Odometer ${num(+odometer)} km sepertinya kelebihan angka. Berapa yang tertulis di panel, Pak?`;
+      if (lacking.length) return `Masih kurang ${list(lacking)}. Bisa dilengkapi, Pak?`;
+      if (r.missing.length) return 'Alatnya belum tersambung. Kabari saya kalau sudah, nanti saya catat.';
+      return `Sudah dicatat, Pak. ${plate} adalah mobil ke-12 dari 12.${r.imeiAsTyped ? ` Angka terakhir nomor alatnya saya perbaiki dari ${r.imeiAsTyped.slice(-1)} menjadi ${imei.slice(-1)}.` : ''}`;
+    },
+  },
+  video: {
+    title: 'Kamera truk yang memberi peringatan.',
+    text: 'Rekaman ini dari kamera yang saya uji sendiri di jalan tol. Tekan Mulai, lalu tekan Rem saat jaraknya terasa terlalu dekat. Setelah itu, bandingkan dengan alarm kameranya.',
+    alt: 'Rekaman kamera depan di jalan tol. Mobil oranye pindah ke jalur di depan',
+    scrub: 'Garis waktu rekaman', speed: 'km/jam', alarm: 'Jarak terlalu dekat', start: 'Mulai', brake: 'Rem', braked: 'Tercatat', again: 'Ulangi',
+    hint: 'Garis ini menunjukkan kecepatan mobil. Bisa digeser.', missed: 'Rem belum ditekan. Alarmnya berbunyi 4,4 detik setelah mulai.',
+    verdict: (s) => (Math.abs(s) < 0.15 ? 'Hampir bersamaan dengan alarmnya.' : s < 0 ? `Kamu ${num(+(-s).toFixed(1))} detik lebih cepat daripada alarmnya.` : `Alarmnya ${num(+s.toFixed(1))} detik lebih cepat daripada kamu.`),
+    flagAlarm: 'Alarm', flagYou: 'Kamu', story: 'Baca selengkapnya', reel: 'Fitur sistem kamera',
+    features: [
+      { picture: 'video-wall', name: 'Banyak kamera di satu layar', what: 'Sampai 16 kamera sekaligus, baik kamera jalan maupun kamera kabin.' },
+      { picture: 'video-hotspots', name: 'Titik rawan', what: 'Tikungan yang paling sering memicu alarm terlihat di peta.' },
+      { picture: 'video-incident', name: 'Laporan kejadian', what: 'Kecepatan dari lima menit sebelum alarm sampai dua menit sesudahnya.' },
+      { picture: 'video-intercom', name: 'Bicara dengan sopir', what: 'Petugas menelepon ke kabin sambil tetap melihat videonya.' },
+      { picture: 'video-fatigue', name: 'Pantauan kelelahan', what: 'Lama setiap sopir mengemudi tanpa istirahat, mulai dari yang paling berisiko.' },
+      { picture: 'video-attendance', name: 'Kehadiran lewat wajah', what: 'Foto dari kamera kabin dicocokkan, lalu kehadiran sopir tercatat.' },
+      { picture: 'video-prestart', name: 'Pemeriksaan sebelum jalan', what: 'Sopir memeriksa rem, ban, dan lampu lewat ponsel. Jika ada yang rusak, truk belum boleh jalan.' },
+      { picture: 'video-kiosk', name: 'Layar ruang kontrol', what: 'Peta dan alarm untuk layar besar yang menyala sepanjang hari.' },
+      { picture: 'video-playback', name: 'Rekaman lama', what: 'Rekaman empat kamera diputar bersamaan, lengkap dengan garis waktunya.' },
+      { picture: 'video-settings', name: 'Pengaturan jarak jauh', what: 'Alarm di kamera diatur dari kantor, tanpa mendatangi truknya.' },
+    ],
+  },
+  hub: {
+    title: 'Satu sistem untuk 73 format alat\u00a0GPS.',
+    text: 'Setiap merek alat GPS mengirim data dengan format berbeda. Sistem ini mengubahnya menjadi satu. Empat format sudah dipakai dengan alat sungguhan, sisanya diuji dengan contoh pesan. Pilih satu contoh, geser angkanya, lalu lihat kode mana yang ikut berubah.',
+    speed: 'Kecepatan', heading: 'Arah', satellites: 'Satelit', raw: 'Kode yang dikirim alat', result: 'Data yang diterima aplikasi', hint: 'Pilih satu kode untuk melihat artinya.',
+    points: ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut'],
+    fields: {
+      start: 'Tanda awal', length: 'Panjang pesan', kind: 'Jenis pesan', time: 'Waktu', satellites: 'Jumlah satelit', lat: 'Lintang', lng: 'Bujur', speed: 'Kecepatan', course: 'Arah dan status', cell: 'Menara seluler', serial: 'Nomor urut', check: 'Angka pemeriksa', end: 'Tanda akhir',
+      codec: 'Versi format', count: 'Jumlah data', priority: 'Prioritas', altitude: 'Ketinggian', io: 'Sensor', phone: 'Nomor alat', alarm: 'Alarm', status: 'Status',
+    },
+    protocols: 'Format', more: 'Fitur sistem ini', story: 'Baca selengkapnya',
+    features: [
+      { picture: 'hub-rule', name: 'Aturan otomatis', what: 'Tentukan syaratnya, misalnya truk diam dengan mesin menyala. Nama datanya muncul saat diketik.' },
+      { picture: 'hub-zone', name: 'Batas wilayah di peta', what: 'Gambar batasnya di peta satelit. Sistem memberi tahu kendaraan mana yang masuk dan keluar.' },
+      { picture: 'hub-pipeline', name: 'Pengiriman ulang', what: 'Jika sistem tujuan tidak menjawab, datanya dikirim lagi.' },
+      { picture: 'hub-trace', name: 'Jejak pesan', what: 'Setiap langkah yang mengubah pesan terlihat, dengan nilai sebelum dan sesudahnya.' },
+      { picture: 'hub-timeline', name: 'Riwayat aturan', what: 'Garis waktu menunjukkan kapan syaratnya terpenuhi sepanjang hari.' },
+      { picture: 'hub-command', name: 'Perintah ke alat', what: 'Kirim perintah ke alat GPS, lalu baca jawabannya.' },
+      { picture: 'hub-palette', name: 'Pencarian cepat', what: 'Satu kotak untuk mencari alat, aturan, dan halaman.' },
+    ],
+  },
+  models: {
+    title: 'AI yang memeriksa alarm kantuk.',
+    text: 'Kamera di kabin sering mengira sopir mengantuk padahal tidak. AI ini memeriksa klipnya sekali lagi sebelum alarm sampai ke petugas.',
+    numbers: [{ value: '6', label: 'model dengan tugas berbeda' }, { value: '27', label: 'versi sampai sekarang' }, { value: '±95', label: 'kali pelatihan' }],
+    credit: 'Saya melanjutkan model awal buatan rekan. Klipnya diperiksa oleh petugas di lapangan.',
+    face: {
+      title: 'Coba ukur wajah ini.', text: 'Tahan salah satu tombol. Bukaan mata dan mulut adalah dua ukuran yang dibaca model. Model melihat nilainya dan berapa lama nilai itu bertahan.',
+      shut: 'Tutup mata', yawn: 'Menguap', eye: 'Bukaan mata', mouth: 'Bukaan mulut', limit: 'batas', last: '16 ukuran mata terakhir',
+      states: { calm: 'Terjaga', blink: 'Hanya berkedip', asleep: 'Mata tertutup terlalu lama', yawn: 'Menguap' },
+      camera: 'Pakai kamera saya', cameraOff: 'Matikan kamera', cameraNote: 'Video diproses di perangkatmu dan tidak dikirim ke mana pun.', cameraWait: 'Menyiapkan kamera', cameraNone: 'Wajah belum terlihat', cameraFail: 'Kamera tidak bisa dibuka. Tombol pada wajah tetap bisa dipakai.',
+      alt: 'Wajah dari 468 titik yang bisa menutup mata dan menguap',
+    },
+    clip: {
+      title: 'Cara model membaca satu klip.', text: 'Empat klip ini asli, wajahnya sudah dikaburkan. Geser garisnya untuk melihat setiap gambar.',
+      tabs: { closed: 'Mengantuk', blink: 'Berkedip', yawn: 'Menguap', smoke: 'Vape' },
+      clips: {
+        closed: { verdict: 'Memang mengantuk', what: 'Mata sopir terpejam selama 3,6 detik. Petugas membenarkan alarm ini.', model: 'Model v6 memberi nilai 0,95 dari 1. Di atas 0,90, alarm diteruskan ke petugas.' },
+        blink: { verdict: 'Hanya berkedip', what: 'Matanya tertutup paling lama seperempat detik, lalu melirik ke bawah. Petugas menandai alarm ini keliru.', model: 'Model v6 memberi nilai 0,06 dari 1. Di bawah 0,90, alarm ditahan.' },
+        yawn: { verdict: 'Memang menguap', what: 'Mulut sopir terbuka lebar sekitar dua detik, lalu ditutup tangan. Petugas membenarkan alarm ini.', model: 'Model v6 memberi nilai 0,95 dari 1. Untuk menguap, batasnya 0,27, jadi alarm ini diteruskan ke petugas.' },
+        smoke: { verdict: 'Bukan menguap', what: 'Sopir mengembuskan uap vape. Versi v4 mengiranya menguap dan memberi nilai 0,87.', model: 'Karena itu ada model khusus untuk asap. Saat diuji, model itu menemukan uapnya dengan nilai 0,94.' },
+      },
+      guess: 'Wajah tertutup atau menoleh, jadi titiknya hanya perkiraan.', picks: '16 gambar yang dibaca model', second: (n) => `${n} detik`, play: 'Putar klip', pause: 'Hentikan klip',
+      steps: [
+        { label: 'Ambil 16 gambar', detail: 'Gambar diambil dari awal sampai akhir klip.' },
+        { label: 'Cari wajah', detail: 'Sebanyak 468 titik menandai mata, mulut, dan arah kepala.' },
+        { label: 'Potong bagian penting', detail: 'Mata atau mulut dipotong dan diperbesar. Gambar seluruh wajah tetap ikut.' },
+        { label: 'Baca setiap gambar', detail: 'Program terlatih bernama EfficientNet-\u2060B0 mengubah setiap gambar menjadi angka.' },
+        { label: 'Baca urutannya', detail: 'Program kedua, jenis Transformer, melihat perubahan dari gambar ke gambar.' },
+        { label: 'Gabungkan nilainya', detail: 'Delapan salinan model ini masing-masing memberi nilai. Rata-ratanya menentukan alarm diteruskan atau ditahan.' },
+      ],
+    },
+    history: {
+      title: 'Dari versi pertama sampai yang terbaru.', text: 'Pilih satu versi untuk melihat perubahan dan hasilnya. Kedua angkanya selalu berasal dari klip yang sama.',
+      lines: { yawn: 'Menguap', eyes: 'Mata mengantuk' }, old: 'model lama',
+      kinds: { score: 'Nilai (0,5 berarti menebak)', caught: 'Kejadian yang tertangkap', missed: 'Kejadian yang terlewat', wrong: 'Alarm keliru' }, of: (n) => `dari ${n} klip`,
+      best: 'Terbaik', held: 'Tidak dirilis',
+      versions: {
+        v1: { name: 'v1', when: 'Mei 2026', what: 'Bagian akhir model lama dilatih ulang dengan klip yang sudah diperiksa.', yawn: 'Nilainya naik, tetapi masih dekat dengan menebak.', eyes: 'Hasilnya lebih buruk daripada model lama.' },
+        v2: { name: 'v2', when: 'Mei 2026', what: 'Model mulai melihat gerakan dari waktu ke waktu serta mengukur bukaan mata dan mulut.', yawn: 'Benar 85% pada pengujiannya sendiri. Versi ini belum pernah dibandingkan dengan versi lain pada klip yang sama.', eyes: 'Bagus saat diuji, tetapi di jalan masih sering salah.' },
+        v3: { name: 'v3', when: 'Juni 2026', what: 'Bagian mata atau mulut dipotong dulu, lalu 16 gambar dibaca berurutan. Seluruh model ikut dilatih.', yawn: 'Peningkatan terbesar. Menguap adalah gerakan pelan, jadi urutan gambar sangat membantu.', eyes: 'Peningkatan terbesar. Model akhirnya mengenali mata tertutup dan lamanya.' },
+        v4: { name: 'v4', when: 'Juli 2026', what: 'Ditambah klip yang lebih baru dan alarm keliru yang pernah mengecoh v3.', yawn: 'Mulai mengenali orang menguap yang mulutnya tertutup tangan, 24 dari 46.', eyes: 'Lebih banyak kejadian tertangkap pada klip terbaru.' },
+        v3b: { name: 'v3 baru', when: 'Oktober 2026', what: 'Cara melatihnya sama, tetapi klipnya 17.365. Sebelumnya 5.039.', yawn: 'Dari 829 kejadian menguap, yang terlewat turun dari 59 menjadi 14.', eyes: 'Hampir tidak berubah. Menambah klip saja tidak cukup untuk mata.' },
+        v5: { name: 'v5', when: 'Oktober 2026', what: 'Model baru yang juga melihat seluruh wajah. Diuji pada 50 kendaraan yang tidak pernah dipakai untuk melatih.', yawn: 'Alarm keliru turun 46,5%. Targetnya 50%, jadi versi ini tidak dirilis.', eyes: 'Kejadian yang tertangkap bertambah, tetapi alarm keliru juga. Tidak dirilis.' },
+        v6: { name: 'v6', when: 'Oktober 2026', what: 'Mata kiri dan mata kanan dibaca terpisah. Klip lebih dari 300 kendaraan dipakai bergantian untuk melatih dan menguji, lalu delapan salinan model memberi nilai.', yawn: 'Terbaik untuk menguap. Alarm keliru turun lebih dari separuh dan lebih banyak kejadian tertangkap.', eyes: 'Alarm keliru turun lebih dari 80%, tetapi kejadian yang tertangkap juga berkurang. Bagian mata masih perlu diperbaiki.' },
+      },
+    },
+    othersTitle: 'Model lain dan hasilnya',
+    others: [
+      { id: 'smoke', name: 'Rokok dan vape', facts: '8 versi, YOLO11', what: 'Mengembuskan asap mirip dengan menguap. Versi v8 menolak 5 dari 10 klip vape yang salah dikira menguap, tanpa menolak satu pun dari 649 kejadian menguap yang asli.', next: 'Contoh klip vape masih sedikit. Tusuk gigi dan stik permen juga masih mengecohnya.' },
+      { id: 'camera', name: 'Kamera bergeser', facts: '3 versi, EfficientNet-\u2060B0', what: 'Kamera yang bergeser tidak lagi melihat sopir. Pada 12 kamera yang baik, versi lama salah menandai 8. Versi terbaru hanya salah 1 dan menemukan 25 dari 26 kamera yang bergeser.', next: 'Kendaraan ditandai setelah 3 dari 4 foto terakhir terlihat salah.' },
+      { id: 'identity', name: 'Pengenalan sopir', facts: '1 versi, YuNet dan SFace', what: 'Mencocokkan wajah sopir dengan fotonya. Dari 10.302 perbandingan siang hari, hanya 2 yang salah menerima orang lain.', next: 'Dulu hanya bisa menjawab sekitar separuh klip. Sekarang memakai dua model dan foto dari beberapa sudut, dan sedang dicoba untuk mencatat kehadiran.' },
+      { id: 'covered', name: 'Wajah tertutup', facts: '1 versi, MobileNetV3', what: 'Menjelaskan mengapa sebuah klip sulit dinilai, misalnya karena masker atau cahaya yang kurang.', next: 'Masih lemah untuk kacamata hitam.' },
+    ],
+  },
+  own: {
+    title: 'Dua proyek pribadi.',
+    text: 'Satu untuk dapur sekolah, satu lagi untuk pernikahan saya.',
+    kitchen: {
+      title: 'Besok memasak untuk berapa anak?', text: 'rekapmbg menghitung bahan, mengurangi stok, dan menampilkan apa yang harus dibeli.',
+      unit: 'porsi', of: (need, stock) => `perlu ${need}, ada ${stock}`, enough: 'Cukup', buy: (n) => `Beli ${n}`, visit: 'Buka rekapmbg.id', story: 'Baca ceritanya',
+      items: { beras: ['Beras', 'kg'], ayam: ['Daging ayam', 'kg'], wortel: ['Wortel', 'kg'], kol: ['Kol', 'kg'], kecap: ['Kecap manis', 'liter'], minyak: ['Minyak goreng', 'liter'] },
+      features: [
+        { picture: 'rekap-menu', name: 'Kebutuhan bahan', what: 'Kebutuhan setiap bahan dihitung dari menu dan jumlah porsi.' },
+        { picture: 'rekap-plan', name: 'Rencana masak', what: 'Pilih tanggal, menu, dan jumlah porsi. Bahannya langsung disisihkan dari stok.' },
+        { picture: 'rekap-inventory', name: 'Stok', what: 'Sisa bahan, batas aman, dan bahan yang harus segera dibeli.' },
+        { picture: 'rekap-distribution', name: 'Pengiriman', what: 'Makanan untuk setiap sekolah tercatat dari berangkat sampai diterima.' },
+      ],
+    },
+    guest: {
+      title: 'Undangan ini untuk siapa?', text: 'Setiap tamu punya tautan dan kode QR sendiri. Tulis satu nama, lalu pindai atau sentuh kodenya. Halaman ini akan menyapanya.',
+      label: 'Nama tamu', placeholder: 'Tulis namamu', someone: 'Kamu', samples: ['Teman Kantor', 'Keluarga Andi', 'Bu Sari'], screens: ['Undangannya', 'Kode QR-nya', 'Layar penerima tamu'], greeting: (n) => `Halo ${n}, selamat datang.`,
+    },
+  },
+  story: {
+    title: 'Tentang saya',
+    parts: ['Saya bertemu klien dan menggambar layarnya,', 'menguji alatnya,', 'menulis kodenya,', 'lalu merawatnya setelah dipakai.'],
+    text: [
+      'Sehari-hari saya manajer proyek teknis yang juga menulis kode. Jika sebuah truk hilang dari peta, saya mencari penyebabnya, menyusun rencana, mengerjakan sebagian, dan menemani tim sampai masalahnya selesai di lapangan.',
+      'Di luar itu, saya membantu pekerjaan yang datanya masih tersimpan di kertas atau Excel.',
+    ],
+    facts: [
+      { k: 'Pekerjaan', v: 'Manajer proyek teknis dan pengembang aplikasi' },
+      { k: 'Lokasi', v: 'Jakarta, bisa bekerja jarak\u00a0jauh' },
+      { k: 'Tulisan', v: 'Jurnal Algoritma, analisis penjualan dengan rata-rata bergerak' },
+    ],
+    tools: 'Teknologi yang saya pakai', pick: 'Pilih satu untuk melihat proyek yang memakainya.',
+    groups: { language: 'Bahasa pemrograman', server: 'Server dan data', screen: 'Tampilan', ai: 'AI', ship: 'Uji dan rilis' },
+  },
+  contact: {
+    title: 'Ada yang ingin dibuat? Ceritakan saja.',
+    have: 'Saya punya', want: 'dan ingin', end: '.',
+    things: { farm: 'kebun', kitchen: 'dapur', fleet: 'armada truk', office: 'kantor', mine: 'tambang', shop: 'toko', event: 'acara' },
+    wants: ['tahu bagian mana yang\u00a0rugi', 'berhenti memakai\u00a0Excel', 'melihat semuanya di\u00a0peta', 'punya laporan\u00a0otomatis', 'mendapat alarm sebelum\u00a0terlambat', 'mencoba\u00a0AI'],
+    example: 'Contoh dari proyek saya', send: 'Kirim lewat email', copy: 'Salin alamat email', copied: 'Alamat tersalin', subject: 'Halo Ridzky',
+    body: (a, b) => `Halo Ridzky,\n\nSaya punya ${a} dan ingin ${b}.\n\nCeritanya begini:\n`,
+    or: 'Atau lewat',
+  },
+  page: { before: 'Sebelumnya', after: 'Selanjutnya', back: 'Kembali', problem: 'Sebelumnya', result: 'Sekarang', did: 'Yang dikerjakan', approach: 'Cara kerjanya', stack: 'Teknologi', next: 'Proyek berikutnya', closed: 'Sistem ini tidak terbuka untuk umum. Kalau ada pertanyaan, tulis saja ke saya.', features: 'Fitur' },
+  cases: [
+    {
+      id: 'fleet', tag: 'Kerja tim. Saya memimpin dan ikut menulis kode', title: 'Pelacakan armada', hook: 'Lebih dari 20.000 alat dalam satu sistem',
+      summary: 'Truk melaju terlalu cepat, keluar rute, atau listriknya terputus. Petugas langsung melihatnya di peta dan menerima peringatan.',
+      outcome: { value: '20.000+', unit: 'alat', label: 'pindah dari sistem sewaan ke sistem milik sendiri' }, scale: { value: '3', label: 'format alat dibaca langsung oleh penerima datanya' },
+      before: 'Semua alat berjalan di sistem sewaan. Makin banyak truk, makin besar tagihannya.',
+      after: 'Seluruh armada berjalan di sistem milik sendiri, mulai dari penerima data sampai petanya.',
+      points: [
+        'Membuat penerima data yang membaca alat GPS secara langsung. Sembilan aturan membuang titik yang salah sebelum tampil di peta.',
+        'Membuat bagian yang menjaga urutan data setiap kendaraan, lalu memeriksa kecepatan, wilayah, dan cara mengemudi.',
+        'Membuat bagian yang menggambar perjalanan sesuai jalan, menyusun laporan, dan mengirim posisi terkini ke ruang kontrol.',
+      ],
+      stack: STACK.fleet,
+      stages: [
+        { name: 'Penerima data', steps: [{ label: 'Tersambung', detail: 'Alat membuka koneksi dan mengirim nomornya.' }, { label: 'Dibaca', detail: 'Tiga format diubah menjadi satu.' }, { label: 'Disaring', detail: 'Lompatan posisi dan kecepatan yang mustahil dibuang.' }, { label: 'Diteruskan', detail: 'Titik yang bersih masuk ke antrean.' }] },
+        { name: 'Pemeriksaan', steps: [{ label: 'Diurutkan', detail: 'Antrean bernama Kafka menjaga urutan data setiap kendaraan.' }, { label: 'Diperiksa', detail: 'Wilayah, kecepatan, cara mengemudi, dan listrik yang terputus.' }, { label: 'Dicatat', detail: 'Setiap kejadian disimpan dan bisa diputar ulang.' }, { label: 'Dikabarkan', detail: 'Ruang kontrol langsung menerima peringatan.' }] },
+        { name: 'Tampilan', steps: [{ label: 'Posisi', detail: 'Posisi terakhir setiap alat disimpan di memori agar cepat.' }, { label: 'Riwayat', detail: 'Basis data PostgreSQL untuk data harian, ClickHouse untuk arsip.' }, { label: 'Perjalanan', detail: 'Titik dicocokkan dengan jalan.' }, { label: 'Peta', detail: 'Peta dan laporan diperbarui terus-menerus.' }] },
+      ],
+    },
+    {
+      id: 'erp', tag: 'Kerja tim. Saya memimpin dan menulis sebagian besar kode', title: 'ERP kantor', hook: 'Penjualan, jadwal, gudang, tagihan, dan karyawan dalam satu sistem',
+      summary: 'Semua tim melihat data yang sama, mulai dari penawaran pertama sampai langganan diperpanjang.',
+      outcome: { value: '5', unit: 'tim', label: 'pindah dari lembar kerja masing-masing ke satu sistem' }, scale: { value: '130+', label: 'panduan di dalam aplikasi' },
+      before: 'Lima tim memegang lembar kerjanya sendiri. Untuk tahu sebuah alat ada di mana, orang harus bertanya ke banyak tempat.',
+      after: 'Kelima tim membuka halaman yang sama dan mendapat jawaban yang sama.',
+      points: [
+        'Membuat alur pesanan lengkap: penawaran, persetujuan, jadwal teknisi, gudang, serah terima, tagihan, dan perpanjangan.',
+        'Membuat bagian karyawan: kehadiran, cuti, gaji, kontrak, rekrutmen, dan pelaporan rahasia.',
+        'Membuat bot WhatsApp yang membaca laporan teknisi dan asisten AI yang menjawab pertanyaan tentang data.',
+      ],
+      stack: STACK.erp,
+      stages: [
+        { name: 'Bot WhatsApp', steps: [{ label: 'Membaca', detail: 'Setiap baris dikenali dari bentuknya, jadi urutannya bebas. Foto stiker juga bisa dibaca.' }, { label: 'Memeriksa', detail: 'Nomor alat harus cocok dengan data. Satu angka yang salah ketik diperbaiki, selain itu bot bertanya.' }, { label: 'Mencatat', detail: 'Catatan pemasangan, stok, dan kartu SIM diperbarui sekaligus. Laporan yang sama tidak tercatat dua kali.' }, { label: 'Menindaklanjuti', detail: 'Setiap balasan diperiksa sebelum dikirim. Pesan untuk bot yang belum terjawab selama tiga menit disusul otomatis.' }] },
+      ],
+    },
+    {
+      id: 'video', tag: 'Kerja tim. Saya memimpin dan ikut menulis kode', title: 'Kamera kendaraan', hook: 'Tiga sistem kamera menjadi satu',
+      summary: 'Video langsung, alarm, dan bukti kejadian di satu layar, untuk semua merek kamera yang kami pakai.',
+      outcome: { value: '1', unit: 'sistem', label: 'menggantikan tiga sistem kamera' }, scale: { value: '16', label: 'kamera bisa tampil bersamaan di satu layar' },
+      before: 'Kamera tersebar di tiga sistem, masing-masing dengan cara kerjanya sendiri.',
+      after: 'Satu sistem menangani semua merek, dan setiap langkahnya bisa kami periksa sendiri.',
+      points: ['Membuat satu halaman kejadian berisi klip, foto, rekaman lama, suara, dan rute.', 'Membuat pencatatan kehadiran dari foto sopir di kabin.', 'Membuat pengaturan kamera dari kantor, tanpa mendatangi truknya.'],
+      stack: STACK.video,
+    },
+    {
+      id: 'hub', tag: 'Kerja tim. Saya memimpin dan ikut menulis kode', title: 'Penghubung alat\u00a0GPS', hook: '73 format masuk, satu format keluar',
+      summary: 'Setiap merek alat GPS mengirim data dengan format berbeda. Sistem ini membacanya dan memberi setiap aplikasi data yang seragam.',
+      outcome: { value: '73', unit: 'format', label: 'dari berbagai merek alat GPS dibaca oleh satu sistem' }, scale: { value: '4', label: 'format sudah dipakai dengan alat sungguhan' },
+      before: 'Semua data alat melewati layanan sewaan yang harus dibayar setiap bulan.',
+      after: 'Sistemnya milik sendiri dan berjalan di server sendiri.',
+      points: ['Membuat pembaca data dan mengujinya dengan contoh pesan dari setiap format.', 'Membuat aturan, batas wilayah, dan pengiriman data yang bisa diatur dari layar.', 'Membuat layar yang menampilkan kode asli, hasil baca, dan catatan pengiriman berdampingan, agar gangguan mudah dicari.'],
+      stack: STACK.hub,
+    },
+    {
+      id: 'pipeline', tag: 'Kodenya saya tulis sendiri. Diuji sejak Desember 2026', title: 'Penerima data GPS\u00a0baru', hook: 'Simpan dulu, baru menjawab',
+      summary: 'Alat GPS menghapus datanya setelah server menjawab. Penerima baru ini hanya menjawab setelah datanya benar-benar tersimpan.',
+      outcome: { value: '236 dari 236', unit: 'tes', label: 'lulus di versi Rust, sama seperti versi Python' }, scale: { value: '2', label: 'penerima berjalan bersamaan untuk dibandingkan' },
+      before: 'Jika server menjawab sebelum datanya tersimpan, alat menghapus salinannya dan posisi itu bisa hilang.',
+      after: 'Jika basis data mati, posisi menunggu di antrean. Datanya terlambat, tetapi tetap sampai.',
+      points: ['Menulis ulang penerus data dari Python ke Rust, lalu mengujinya dengan tes yang sama sampai semuanya lulus.', 'Membuat pembaca baru dengan keluaran yang sama, sehingga aplikasi lain tidak perlu diubah.', 'Mengirim setiap pesan ke dua pembaca. Yang lama baru dimatikan setelah hasilnya selalu cocok.'],
+      stack: STACK.pipeline,
+      stages: [{ name: 'Perjalanan satu titik GPS', steps: [{ label: 'Diterima', detail: 'Program dalam bahasa Rust menjaga koneksi dan menyalin setiap pesan.' }, { label: 'Dibaca', detail: 'Tiga format alat diubah menjadi satu.' }, { label: 'Disimpan', detail: 'Titik masuk ke antrean Kafka. Setelah itu alat menerima jawaban.' }, { label: 'Diarsipkan', detail: 'Riwayat ditulis ke basis data ClickHouse, terpisah dari peta posisi terkini.' }] }],
+    },
+    {
+      id: 'rekap', tag: 'Produk sendiri, sudah dipakai', title: 'rekapmbg.id', hook: 'Aplikasi untuk dapur makan bergizi gratis',
+      summary: 'Belanja, masak, pengiriman, keuangan, dan laporan ada di satu tempat.',
+      outcome: { value: '1', unit: 'orang', label: 'yang merancang, membuat, dan menjualnya' }, scale: { value: '84+', label: 'perubahan yang sudah dirilis' },
+      points: ['Membuat hitungan bahan dari menu dan jumlah porsi, yang langsung mengurangi stok.', 'Membuat catatan belanja, pengiriman ke sekolah, dan laporan keuangan.', 'Menguji setiap alur dari awal sampai akhir, karena angka keuangannya harus cocok.'],
+      stack: STACK.rekap, link: { label: 'Buka rekapmbg.id', href: REKAP_URL },
+    },
+  ],
+  footer: { credits: 'Citra satelit: Esri, Maxar, Earthstar Geographics. Relief: SRTM, GMTED2010, ETOPO1. Titik wajah: MediaPipe.', copy: '© 2026 Ridzky Guntur Nuriawan' },
+};

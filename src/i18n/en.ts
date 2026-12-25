@@ -1,0 +1,352 @@
+import type { Content } from './types';
+import { STACK, REKAP_URL } from './shared';
+
+const money = (v: number) => `Rp${Math.abs(v).toFixed(1)} million`;
+const num = (v: number) => v.toLocaleString('en-GB');
+const span = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`);
+const list = (a: string[]) => (a.length > 2 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(' and '));
+const lacks = { title: '', technician: 'the name of the technician', plate: 'the plate', imei: 'the device number', sim: 'the SIM number', odometer: 'the odometer', status: '', recorder: 'the name of the person recording it' };
+
+const rows: Record<string, [string, string]> = {
+  beras: ['Rice', '2,500 kg left, safe level 1,000.'],
+  telur: ['Eggs', '450 kg left, safe level 500. Time to buy.'],
+  ayam: ['Chicken', '150 kg left, safe level 200. Time to buy.'],
+  wortel: ['Carrots', 'Expire on 5 April. Cook them first.'],
+  minyak: ['Cooking oil', '320 litres left. Enough.'],
+  kecap: ['Sweet soy sauce', '50 litres left. Enough.'],
+  kol: ['Cabbage', 'Expires on 6 April. Cook it first.'],
+  rapat: ['Incoming letter', '29 September 2026'],
+  edaran: ['Incoming letter', '18 September 2026'],
+  balasan: ['Outgoing letter', '2 September 2026'],
+  laporan: ['Outgoing letter', '1 September 2026'],
+  bmn: ['Incoming letter', '27 August 2026'],
+  nota: ['Incoming letter', '14 July 2026'],
+  tugas: ['Outgoing letter', '20 June 2026'],
+  sosialisasi: ['Incoming letter', '6 May 2026'],
+};
+
+export const en: Content = {
+  title: 'Ridzky Guntur | Apps for farms, kitchens, weddings, offices and trucks',
+  description: 'Portfolio of Ridzky Guntur, technical project manager and app developer in Jakarta. Some projects were done alone, some with a team.',
+  nav: { work: 'Projects', ai: 'AI', about: 'About', contact: 'Contact', other: 'ID', otherLabel: 'Baca dalam bahasa Indonesia' },
+  open: {
+    hello: 'Hi, I am Ridzky.',
+    words: { kebun: 'farms', dapur: 'kitchens', nikahan: 'weddings', kantor: 'offices', truk: 'trucks' },
+    joins: ['I make apps for ', ', ', ', ', ', ', ' and ', '.'],
+    blurb: {
+      kebun: 'A profit map of a palm oil farm, still a prototype. The taller the block, the higher its profit. The red block loses money.',
+      dapur: 'Kitchen stock for school lunches in rekapmbg.id, a product I built on my own.',
+      nikahan: 'My own wedding invitation. Every guest gets one link and one QR code.',
+      kantor: 'Letters and inventory for a government office.',
+      truk: 'One truck over 24 hours, about 550 km from South Sumatra to Java.',
+    },
+    hint: { kebun: 'Pick a block', dapur: 'Pick a row', nikahan: 'Turn the rings', kantor: 'Pick a letter', truk: 'Move the clock' },
+    alt: {
+      kebun: 'Satellite map of a palm oil farm in 3D. The height of each block shows its profit, one block is red',
+      dapur: 'Kitchen stock list seen up close, one row sharp and the rest out of focus',
+      nikahan: 'Two gold rings turning under a dome, the opening page of an invitation',
+      kantor: 'List of office letters seen up close, one letter sharp and the rest out of focus',
+      truk: 'Satellite map of Sumatra in 3D with the route of one truck in yellow',
+    },
+    look: 'Map view', profit: 'Profit', harvest: 'Harvest', clock: 'Time', pause: 'Pause', play: 'Play',
+    say: (f) => {
+      if (f.on === 'kebun') return [`Block ${f.block}, ${num(f.hectares)} hectares`, f.view === 'profit' ? `${f.profit < 0 ? 'Loses' : 'Earns'} ${money(f.profit)} per hectare a year` : f.tons ? `${num(f.tons)} tons harvested today` : 'No harvest today'];
+      if (f.on === 'truk') return [f.clock.replace('.', ':'), f.parked ? `Parked for ${span(f.parked)}` : `${num(f.km)} km so far`];
+      return rows[f.row];
+    },
+  },
+  wall: {
+    title: 'Projects I have worked on.',
+    text: 'Some I did alone, some with a team. Company data in the pictures is blurred or replaced with samples.',
+    kinds: 'Type of project', filters: { all: 'All', road: 'Vehicles', site: 'Farms and mines', ai: 'AI', daily: 'Office and daily life', engine: 'Data processing' },
+    close: 'Close', visit: 'Try it', more: (n) => `Show ${n} more projects`, swipe: 'Swipe the picture to see all of it.', large: 'Enlarge the picture',
+  },
+  shots: {
+    harvest: 'The farm today', 'harvest-late': 'Fruit still waiting', 'harvest-haul': 'Truck routes', 'harvest-advice': 'Suggested actions', 'harvest-foreman': 'Foreman phone',
+    safety: 'Alarm clip', 'safety-list': 'Truck summary',
+  },
+  work: {
+    fleet: { name: 'Fleet tracking', kind: 'Used every day', what: 'One truck over 24 hours: its route, its stops and everything that happened on the road. The system holds more than 20,000 devices.' },
+    erp: { name: 'Office ERP', kind: 'Used every day', what: 'Sales, schedules, warehouse, billing and staff matters in one system.' },
+    video: { name: 'Vehicle cameras', kind: 'Used every day', what: 'Cameras from many vehicles on one screen, both the road and the cab.' },
+    bot: { name: 'WhatsApp bot for the ERP', kind: 'Used every day', what: 'Technicians send a report on WhatsApp. The bot reads it, asks for what is missing and fills in the ERP. People check the doubtful reports on this screen.' },
+    harvest: { name: 'Palm oil farm app', kind: 'Prototype', what: 'Shows which blocks are harvested, which fruit still waits and which truck is nearest. The foreman can keep recording without a signal.' },
+    hub: { name: 'GPS device hub', kind: 'Used every day', what: 'Reads 73 data formats from GPS devices and turns them into one.' },
+    rekap: { name: 'rekapmbg.id', kind: 'My own product', what: 'Helps school meal kitchens with menus, shopping, cooking, delivery and financial reports.' },
+    fatigue: { name: 'Drowsiness checker', kind: 'AI, used every day', what: 'Checks the clip behind every drowsiness alarm and holds back the wrong ones.' },
+    control: { name: '3D mine map', kind: 'Live map', what: 'Trucks move over the real shape of the land. Made for large screens in a control room.' },
+    wedding: { name: 'Wedding invitation', kind: 'Personal project', what: 'Every guest gets a link and a QR code. The code is scanned at the entrance and the guest is marked as present. There is a photo booth too.' },
+    office: { name: 'Government office archive', kind: 'Web app', what: 'Incoming letters, outgoing letters and the office inventory, all easy to search.' },
+    'mcp-lab': { name: 'MCP Lab', kind: 'Open source, try it', what: 'MCP is the way an AI assistant uses other apps, for example to look up the weather. This page lets you try that without writing code.' },
+    safety: { name: 'Alarm review', kind: 'Web app', what: 'Staff watch the alarm clip, mark it as right or wrong, and call the driver if needed.' },
+    payload: { name: 'Load scale', kind: 'Android, works offline', what: 'A tablet in the truck cab reads four sensors to weigh the load. It keeps working without a signal.' },
+    idle: { name: 'Map of waiting trucks', kind: 'Web app', what: 'Shows where trucks wait with the engine running, and for how long.' },
+    pipeline: { name: 'New GPS data receiver', kind: 'Being tested', what: 'GPS devices delete their data once the server answers. This system answers only after the data is stored.' },
+    'fleet-mcp': { name: 'fleet-mcp', kind: 'Open source, try it', what: 'Lets an AI assistant answer where a truck is. Comes with a simulated fleet to try.' },
+    haul: { name: 'Truck haul log', kind: 'Web app', what: 'Every haul on a timeline, with its route and the average load.' },
+    support: { name: 'Support vehicles', kind: 'Live map', what: 'A map and trip replay for the support vehicles of a mine.' },
+    console: { name: 'Camera screen', kind: 'Web and phone', what: 'Four vehicle cameras, the speed and the engine status on one screen. Works on phones and tablets.' },
+    alarm: { name: 'Alarm sender', kind: 'Background service', what: 'Sends alarms to the mine owner and tries the failed ones again until they are stored.' },
+    trips: { name: 'Trip calculator', kind: 'Data processing', what: 'Turns GPS points into trips and stops.' },
+    canbus: { name: 'Engine data reader', kind: 'Technical tool', what: 'Reads engine speed, temperature and fuel straight from the data cable of a vehicle.' },
+    bridges: { name: 'Data relays', kind: 'Background service', what: 'Small services that carry data between devices, databases and partner systems.' },
+  },
+  erp: {
+    title: 'An office ERP, from sales to billing.',
+    text: 'An ERP is one app for all the work of an office. Every team used to keep its own spreadsheet. Now they all work in one system. I led the work and wrote most of the code. This is a sample order from start to finish.',
+    list: 'Stages of the order', deck: 'ERP screens, swipe to change',
+    steps: [
+      { picture: 'erp-deal', name: 'Sales', what: 'A customer needs 12 GPS devices. The sales team prepares the quote.' },
+      { picture: 'erp-quote', name: 'Approval', what: 'The system checks the price limit, then a manager approves on the same screen.' },
+      { picture: 'erp-plan', name: 'Schedule', what: 'The system suggests the nearest technician who still has time.' },
+      { picture: 'erp-stock', name: 'Warehouse', what: 'Twelve devices go out to the technician, each with a SIM card.' },
+      { picture: 'erp-unit', name: 'Installation', what: 'Every device has a history, from the warehouse to the vehicle.' },
+      { picture: 'erp-handover', name: 'Handover', what: 'The customer signs when the installation is done. After that the order can be billed.' },
+      { picture: 'erp-invoice', name: 'Invoice', what: 'Six checks run on their own before the invoice is sent. Here it is held because one device is not active yet.' },
+      { picture: 'erp-renewal', name: 'Renewal', what: 'Subscriptions about to end appear 90, 60 and 30 days before.' },
+    ],
+    more: 'Other features of this ERP',
+    features: [
+      { picture: 'erp-people', name: 'Attendance, leave and pay', what: 'From clocking in to the payslip.' },
+      { picture: 'erp-hire', name: 'Finding technicians', what: 'A map and a list show the cities without a technician. Those that need one most are at the top.' },
+      { picture: 'erp-safe', name: 'Private reports', what: 'Staff can report without a name. The text is locked on the device of the sender before it is sent.' },
+      { picture: 'erp-help', name: 'Guides', what: 'There are more than 130 guides inside the app. In this picture, the word kontrak (contract) finds 18 of them.' },
+    ],
+    story: 'Read more',
+  },
+  bot: {
+    title: 'A WhatsApp bot that fills in the ERP.',
+    text: 'Technicians send a report in the group. The bot reads it, fills in the ERP and asks for what is missing. Try changing the report, then send it.',
+    group: 'Installation group', members: 'Pak Tono, Sari, ERP bot', name: 'ERP bot', hello: 'Please send the report. Any order is fine.', typing: 'The bot is typing', write: 'Installation report', send: 'Send report', again: 'Change the report',
+    form: 'Order of 12 GPS devices', empty: 'Waiting', saved: 'Recorded', held: 'On hold', none: 'missing',
+    keys: { title: 'Report type', technician: 'Technician', plate: 'Plate', imei: 'Device number', sim: 'SIM number', odometer: 'Odometer', status: 'Status', recorder: 'Recorded by' },
+    samples: [
+      { name: 'Complete', text: 'GPS installation\nPak Tono\nB 1234 XYZ\n4901•••••••7518\n0812••••7890\n278 KM\nonline\nSari' },
+      { name: 'No SIM card', text: 'GPS installation\nPak Tono\nB 1234 XYZ\n4901•••••••7518\n278 KM\nonline\nSari' },
+      { name: 'Wrong digit', text: 'GPS installation\nPak Tono\nB 1234 XYZ\n4901•••••••7510\n0812••••7890\n278 KM\nonline\nSari' },
+      { name: 'Not online yet', text: 'GPS installation\nPak Tono\nB 1234 XYZ\n4901•••••••7518\n0812••••7890\nodometer broken\noffline\nSari' },
+    ],
+    km: (v) => (v ? `${num(+v)} km` : 'not readable'),
+    units: (n) => `${n} of 12 installed`,
+    reply: (r) => {
+      const { imei = '', plate = '', odometer = '' } = r.found, lacking = r.missing.map((k) => lacks[k]).filter(Boolean);
+      if (r.missing.includes('title')) return 'What kind of report is this? Write "GPS installation" on the first line.';
+      if (r.doubt === 'imei') return `Device number ${imei} is not part of this order. Please check the sticker again.`;
+      if (r.doubt === 'odometer') return `An odometer of ${num(+odometer)} km seems to have too many digits. What does the panel say?`;
+      if (lacking.length) return `I still need ${list(lacking)}. Can you add it?`;
+      if (r.missing.length) return 'The device is not online yet. Tell me when it is and I will record it.';
+      return `Recorded. ${plate} is vehicle 12 of 12.${r.imeiAsTyped ? ` I corrected the last digit of the device number from ${r.imeiAsTyped.slice(-1)} to ${imei.slice(-1)}.` : ''}`;
+    },
+  },
+  video: {
+    title: 'Truck cameras that give a warning.',
+    text: 'This is footage from a camera I tested on a toll road. Press Start, then press Brake when the car ahead feels too close. After that, compare yourself with the camera alarm.',
+    alt: 'Front camera footage on a toll road. An orange car moves into the lane ahead',
+    scrub: 'Footage timeline', speed: 'km/h', alarm: 'Too close', start: 'Start', brake: 'Brake', braked: 'Noted', again: 'Again',
+    hint: 'This line shows the speed of the car. You can drag it.', missed: 'You did not brake. The alarm went off 4.4 seconds after the start.',
+    verdict: (s) => (Math.abs(s) < 0.15 ? 'Almost the same moment as the alarm.' : s < 0 ? `You were ${num(+(-s).toFixed(1))} seconds faster than the alarm.` : `The alarm was ${num(+s.toFixed(1))} seconds faster than you.`),
+    flagAlarm: 'Alarm', flagYou: 'You', story: 'Read more', reel: 'Features of the camera system',
+    features: [
+      { picture: 'video-wall', name: 'Many cameras on one screen', what: 'Up to 16 cameras at once, both the road and the cab.' },
+      { picture: 'video-hotspots', name: 'Risky spots', what: 'The bends that cause the most alarms, shown on a map.' },
+      { picture: 'video-incident', name: 'Incident report', what: 'Speed from five minutes before the alarm to two minutes after.' },
+      { picture: 'video-intercom', name: 'Talk to the driver', what: 'Staff call the cab while the video keeps playing.' },
+      { picture: 'video-fatigue', name: 'Fatigue watch', what: 'How long each driver has driven without a break, highest risk first.' },
+      { picture: 'video-attendance', name: 'Attendance by face', what: 'A photo from the cab camera is matched and the driver is marked present.' },
+      { picture: 'video-prestart', name: 'Check before driving', what: 'The driver checks the brakes, tyres and lights on a phone. If something is broken, the truck must not leave yet.' },
+      { picture: 'video-kiosk', name: 'Control room screen', what: 'A map and alarms for a large screen that stays on all day.' },
+      { picture: 'video-playback', name: 'Past recordings', what: 'Four cameras play back together, with their timeline below.' },
+      { picture: 'video-settings', name: 'Remote settings', what: 'Camera alarms are set from the office, without a visit to the truck.' },
+    ],
+  },
+  hub: {
+    title: 'One system for 73 GPS device formats.',
+    text: 'Every brand of GPS device sends data in a different format. This system turns them all into one. Four formats are already used with real devices, the rest are tested with sample messages. Pick an example, move the numbers and see which codes change.',
+    speed: 'Speed', heading: 'Heading', satellites: 'Satellites', raw: 'Code sent by the device', result: 'Data the app receives', hint: 'Pick a code to see what it means.',
+    points: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'],
+    fields: {
+      start: 'Start mark', length: 'Message length', kind: 'Message type', time: 'Time', satellites: 'Satellites', lat: 'Latitude', lng: 'Longitude', speed: 'Speed', course: 'Heading and status', cell: 'Cell tower', serial: 'Sequence number', check: 'Check number', end: 'End mark',
+      codec: 'Format version', count: 'Record count', priority: 'Priority', altitude: 'Altitude', io: 'Sensors', phone: 'Device number', alarm: 'Alarm', status: 'Status',
+    },
+    protocols: 'Format', more: 'Features of this system', story: 'Read more',
+    features: [
+      { picture: 'hub-rule', name: 'Automatic rules', what: 'Set a condition, such as a truck standing still with the engine on. Data names appear as you type.' },
+      { picture: 'hub-zone', name: 'Zones on the map', what: 'Draw the border on a satellite map. The system tells you which vehicles enter and leave.' },
+      { picture: 'hub-pipeline', name: 'Sending again', what: 'If the other system does not answer, the data is sent again.' },
+      { picture: 'hub-trace', name: 'Message trail', what: 'Every step that changed a message, with the value before and after.' },
+      { picture: 'hub-timeline', name: 'Rule history', what: 'A timeline shows when the condition was true during the day.' },
+      { picture: 'hub-command', name: 'Commands to a device', what: 'Send a command to a GPS device and read its answer.' },
+      { picture: 'hub-palette', name: 'Quick search', what: 'One box to find devices, rules and pages.' },
+    ],
+  },
+  models: {
+    title: 'AI that checks drowsiness alarms.',
+    text: 'Cab cameras often think a driver is drowsy when they are not. This AI checks the clip again before the alarm reaches the staff.',
+    numbers: [{ value: '6', label: 'models, each with its own job' }, { value: '27', label: 'versions so far' }, { value: '~95', label: 'training runs' }],
+    credit: 'I continued from a first model made by a colleague. The clips were reviewed by staff in the field.',
+    face: {
+      title: 'Try measuring this face.', text: 'Hold one of the buttons. How open the eyes and mouth are is part of what the model reads. The model looks at the value and at how long it lasts.',
+      shut: 'Close eyes', yawn: 'Yawn', eye: 'Eye opening', mouth: 'Mouth opening', limit: 'limit', last: 'Last 16 eye readings',
+      states: { calm: 'Awake', blink: 'Just a blink', asleep: 'Eyes closed for too long', yawn: 'Yawning' },
+      camera: 'Use my camera', cameraOff: 'Turn off the camera', cameraNote: 'The video is processed on your device and is not sent anywhere.', cameraWait: 'Preparing the camera', cameraNone: 'No face in view yet', cameraFail: 'The camera could not be opened. The buttons on the face still work.',
+      alt: 'A face made of 468 points that can close its eyes and yawn',
+    },
+    clip: {
+      title: 'How the model reads one clip.', text: 'These four clips are real and the faces are blurred. Drag along the line to see every picture.',
+      tabs: { closed: 'Drowsy', blink: 'Blinking', yawn: 'Yawning', smoke: 'Vape' },
+      clips: {
+        closed: { verdict: 'Drowsy, confirmed', what: 'The driver keeps their eyes closed for 3.6 seconds. The staff confirmed this alarm.', model: 'Model v6 gave it 0.95 out of 1. Above 0.90, the alarm is passed on to the staff.' },
+        blink: { verdict: 'Just a blink', what: 'The eyes are closed for a quarter of a second at most, then the driver glances down. The staff marked this alarm as false.', model: 'Model v6 gave it 0.06 out of 1. Below 0.90, the alarm is held.' },
+        yawn: { verdict: 'A real yawn', what: 'The mouth is wide open for about two seconds, then a hand covers it. The staff confirmed this alarm.', model: 'Model v6 gave it 0.95 out of 1. For yawning the limit is 0.27, so this alarm is passed on to the staff.' },
+        smoke: { verdict: 'Not a yawn', what: 'The driver breathes out vapour. Version v4 took it for a yawn and gave it 0.87.', model: 'That is why there is a separate model for smoke. In a test it found the vapour with a score of 0.94.' },
+      },
+      guess: 'The face is covered or turned away, so the points are a guess here.', picks: '16 pictures the model reads', second: (n) => `${n} seconds`, play: 'Play the clip', pause: 'Pause the clip',
+      steps: [
+        { label: 'Take 16 pictures', detail: 'They are taken from the start to the end of the clip.' },
+        { label: 'Find the face', detail: '468 points mark the eyes, the mouth and the direction of the head.' },
+        { label: 'Cut out what matters', detail: 'The eyes or the mouth are cut out and enlarged. The whole face is kept too.' },
+        { label: 'Read each picture', detail: 'A trained program called EfficientNet-\u2060B0 turns each picture into numbers.' },
+        { label: 'Read them in order', detail: 'A second program, of the Transformer type, follows the change from picture to picture.' },
+        { label: 'Combine the scores', detail: 'Eight copies of this model each give a score. The average decides whether the alarm is passed on or held.' },
+      ],
+    },
+    history: {
+      title: 'From the first version to the latest one.', text: 'Pick a version to see what changed and what it did. Both numbers always come from the same clips.',
+      lines: { yawn: 'Yawning', eyes: 'Drowsy eyes' }, old: 'old model',
+      kinds: { score: 'Score (0.5 means guessing)', caught: 'Real events caught', missed: 'Real events missed', wrong: 'False alarms' }, of: (n) => `out of ${n} clips`,
+      best: 'Best', held: 'Not released',
+      versions: {
+        v1: { name: 'v1', when: 'May 2026', what: 'The last part of the old model was trained again on reviewed clips.', yawn: 'The score went up but stayed close to guessing.', eyes: 'The result was worse than the old model.' },
+        v2: { name: 'v2', when: 'May 2026', what: 'The model started to follow movement over time and to measure how open the eyes and mouth are.', yawn: 'It was right 85% of the time in its own test. It was never compared with another version on the same clips.', eyes: 'Good in the test, but still often wrong on the road.' },
+        v3: { name: 'v3', when: 'June 2026', what: 'The eyes or the mouth are cut out first, then 16 pictures are read in order. The whole model was trained.', yawn: 'The biggest step. A yawn is a slow movement, so the order of the pictures helps a lot.', eyes: 'The biggest step. The model finally knew what closed eyes look like and how long they stay closed.' },
+        v4: { name: 'v4', when: 'July 2026', what: 'Newer clips were added, along with false alarms that had fooled v3.', yawn: 'It started to recognise yawns hidden behind a hand, 24 of 46.', eyes: 'It caught more real events on the newest clips.' },
+        v3b: { name: 'new v3', when: 'October 2026', what: 'Trained the same way, but on 17,365 clips. Before that it was 5,039.', yawn: 'Of 829 yawns, the missed ones fell from 59 to 14.', eyes: 'Almost no change. More clips alone were not enough for the eyes.' },
+        v5: { name: 'v5', when: 'October 2026', what: 'A new model that also sees the whole face. Tested on 50 vehicles that were never used for training.', yawn: 'False alarms fell by 46.5%. The goal was 50%, so it was not released.', eyes: 'It caught more real events but also raised more false alarms. Not released.' },
+        v6: { name: 'v6', when: 'October 2026', what: 'The left and right eye are read separately. Clips from more than 300 vehicles take turns in training and testing, then eight copies of the model give a score.', yawn: 'The best one for yawning. False alarms fell by more than half and it caught more real yawns.', eyes: 'False alarms fell by more than 80%, but it also caught fewer real events. The eyes still need work.' },
+      },
+    },
+    othersTitle: 'The other models and their results',
+    others: [
+      { id: 'smoke', name: 'Cigarettes and vapes', facts: '8 versions, YOLO11', what: 'Breathing out smoke looks like a yawn. Version v8 rejected 5 of 10 vape clips that had been taken for yawns and did not reject any of 649 real yawns.', next: 'There are still few vape clips to learn from. Toothpicks and lollipop sticks fool it too.' },
+      { id: 'camera', name: 'Moved camera', facts: '3 versions, EfficientNet-\u2060B0', what: 'A camera that has moved no longer sees the driver. Of 12 good cameras, an older version wrongly marked 8. The newest got only 1 wrong and found 25 of 26 moved cameras.', next: 'A vehicle is marked when 3 of its last 4 photos look wrong.' },
+      { id: 'identity', name: 'Driver recognition', facts: '1 version, YuNet and SFace', what: 'Matches the face of the driver with their photo. In 10,302 daytime comparisons it accepted the wrong person only twice.', next: 'It used to answer for only about half of the clips. It now uses two models and photos from several angles, and is on trial for attendance.' },
+      { id: 'covered', name: 'Covered face', facts: '1 version, MobileNetV3', what: 'Explains why a clip is hard to judge, for example because of a mask or poor light.', next: 'Still weak on sunglasses.' },
+    ],
+  },
+  own: {
+    title: 'Two projects of my own.',
+    text: 'One for a school kitchen, one for my own wedding.',
+    kitchen: {
+      title: 'How many children eat tomorrow?', text: 'rekapmbg works out the ingredients, takes them from the stock and shows what to buy.',
+      unit: 'meals', of: (need, stock) => `need ${need}, have ${stock}`, enough: 'Enough', buy: (n) => `Buy ${n}`, visit: 'Open rekapmbg.id', story: 'Read the story',
+      items: { beras: ['Rice', 'kg'], ayam: ['Chicken', 'kg'], wortel: ['Carrots', 'kg'], kol: ['Cabbage', 'kg'], kecap: ['Sweet soy sauce', 'litres'], minyak: ['Cooking oil', 'litres'] },
+      features: [
+        { picture: 'rekap-menu', name: 'Ingredients needed', what: 'The amount of each ingredient comes from the menu and the number of meals.' },
+        { picture: 'rekap-plan', name: 'Cooking plan', what: 'Pick a date, a menu and the number of meals. The ingredients are set aside from the stock right away.' },
+        { picture: 'rekap-inventory', name: 'Stock', what: 'What is left, the safe minimum and what has to be bought soon.' },
+        { picture: 'rekap-distribution', name: 'Deliveries', what: 'Meals for each school are recorded from the moment they leave until they are received.' },
+      ],
+    },
+    guest: {
+      title: 'Who is this invitation for?', text: 'Every guest has their own link and QR code. Write a name, then scan or tap the code. This page will greet them.',
+      label: 'Guest name', placeholder: 'Write your name', someone: 'You', samples: ['Office friends', 'Andi and family', 'Mrs Sari'], screens: ['The invitation', 'The QR code', 'Screen at the entrance'], greeting: (n) => `Hi ${n}, welcome.`,
+    },
+  },
+  story: {
+    title: 'About me',
+    parts: ['I meet the client and draw the screens,', 'test the devices,', 'write the code,', 'then look after it once it is in use.'],
+    text: [
+      'I work as a technical project manager, and I write code too. When a truck disappears from the map I look for the cause, make a plan, do part of the work and stay with the team until it is solved in the field.',
+      'Outside of that, I help with work whose data still lives on paper or in Excel.',
+    ],
+    facts: [
+      { k: 'Job', v: 'Technical project manager and app developer' },
+      { k: 'Location', v: 'Jakarta, can work remotely' },
+      { k: 'Paper', v: 'Jurnal Algoritma, sales analysis with a moving average' },
+    ],
+    tools: 'Technology I use', pick: 'Pick one to see the projects that use it.',
+    groups: { language: 'Languages', server: 'Servers and data', screen: 'Screens', ai: 'AI', ship: 'Testing and release' },
+  },
+  contact: {
+    title: 'Is there something you want built? Tell me about it.',
+    have: 'I have', want: 'and I want to', end: '.',
+    things: { farm: 'a farm', kitchen: 'a kitchen', fleet: 'a fleet of trucks', office: 'an office', mine: 'a mine', shop: 'a shop', event: 'an event' },
+    wants: ['know which part loses\u00a0money', 'stop using\u00a0Excel', 'see everything on a\u00a0map', 'get automatic\u00a0reports', 'get an alarm before it is too\u00a0late', 'try\u00a0AI'],
+    example: 'An example from my projects', send: 'Send by email', copy: 'Copy the email address', copied: 'Address copied', subject: 'Hello Ridzky',
+    body: (a, b) => `Hello Ridzky,\n\nI have ${a} and I want to ${b}.\n\nHere is the story:\n`,
+    or: 'Or through',
+  },
+  page: { before: 'Previous', after: 'Next', back: 'Back', problem: 'Before', result: 'Now', did: 'The work', approach: 'How it works', stack: 'Technology', next: 'Next project', closed: 'This system is not open to the public. If you have questions, just write to me.', features: 'Features' },
+  cases: [
+    {
+      id: 'fleet', tag: 'Team work. I led it and wrote part of the code', title: 'Fleet tracking', hook: 'More than 20,000 devices in one system',
+      summary: 'A truck drives too fast, leaves its route or loses power. Staff see it on the map at once and get a warning.',
+      outcome: { value: '20,000+', unit: 'devices', label: 'moved from a rented system to our own' }, scale: { value: '3', label: 'device formats read directly by its data receiver' },
+      before: 'All devices ran on a rented system. More trucks meant a bigger bill.',
+      after: 'The whole fleet runs on our own system, from the data receiver to the map.',
+      points: [
+        'Built the receiver that reads GPS devices directly. Nine rules remove wrong points before they reach the map.',
+        'Built the part that keeps the data of every vehicle in order, then checks speed, zones and driving style.',
+        'Built the part that draws trips along the road, makes the reports and sends live positions to the control room.',
+      ],
+      stack: STACK.fleet,
+      stages: [
+        { name: 'Data receiver', steps: [{ label: 'Connected', detail: 'The device opens a connection and sends its number.' }, { label: 'Read', detail: 'Three formats become one.' }, { label: 'Filtered', detail: 'Impossible jumps and speeds are removed.' }, { label: 'Passed on', detail: 'Clean points go into the queue.' }] },
+        { name: 'Checks', steps: [{ label: 'Ordered', detail: 'A queue called Kafka keeps the data of every vehicle in order.' }, { label: 'Checked', detail: 'Zones, speed, driving style and lost power.' }, { label: 'Recorded', detail: 'Every event is stored and can be replayed.' }, { label: 'Reported', detail: 'The control room gets a warning at once.' }] },
+        { name: 'Screens', steps: [{ label: 'Position', detail: 'The last position of every device stays in memory, so it is fast.' }, { label: 'History', detail: 'The PostgreSQL database holds daily data, ClickHouse holds the archive.' }, { label: 'Trips', detail: 'Points are matched to the road.' }, { label: 'Map', detail: 'The map and the reports keep updating.' }] },
+      ],
+    },
+    {
+      id: 'erp', tag: 'Team work. I led it and wrote most of the code', title: 'Office ERP', hook: 'Sales, schedules, warehouse, billing and staff in one system',
+      summary: 'Every team sees the same data, from the first quote to the renewal of the subscription.',
+      outcome: { value: '5', unit: 'teams', label: 'moved from their own spreadsheets to one system' }, scale: { value: '130+', label: 'guides inside the app' },
+      before: 'Five teams kept their own spreadsheets. To find out where a device was, people had to ask around.',
+      after: 'The five teams open the same page and get the same answer.',
+      points: [
+        'Built the full order flow: quotes, approvals, technician schedules, warehouse, handover, billing and renewals.',
+        'Built the staff side: attendance, leave, pay, contracts, hiring and private reports.',
+        'Built the WhatsApp bot that reads technician reports, and an AI assistant that answers questions about the data.',
+      ],
+      stack: STACK.erp,
+      stages: [
+        { name: 'WhatsApp bot', steps: [{ label: 'Reads', detail: 'Every line is recognised by its shape, so the order is free. It can read photos of stickers too.' }, { label: 'Checks', detail: 'The device number must match the data. One mistyped digit is repaired, otherwise the bot asks.' }, { label: 'Records', detail: 'The installation record, the stock and the SIM card are updated together. The same report is never recorded twice.' }, { label: 'Follows up', detail: 'Every reply is checked before it is sent. A message to the bot without an answer for three minutes is picked up automatically.' }] },
+      ],
+    },
+    {
+      id: 'video', tag: 'Team work. I led it and wrote part of the code', title: 'Vehicle cameras', hook: 'Three camera systems became one',
+      summary: 'Live video, alarms and evidence on one screen, for every camera brand we use.',
+      outcome: { value: '1', unit: 'system', label: 'in place of three' }, scale: { value: '16', label: 'cameras can be shown together on one screen' },
+      before: 'Cameras were spread over three systems, each with its own way of working.',
+      after: 'One system handles every brand, and we can check every step ourselves.',
+      points: ['Built one incident page with clips, photos, old recordings, sound and routes.', 'Built attendance that is recorded from photos of the driver in the cab.', 'Built camera settings that are changed from the office, without a visit to the truck.'],
+      stack: STACK.video,
+    },
+    {
+      id: 'hub', tag: 'Team work. I led it and wrote part of the code', title: 'GPS device\u00a0hub', hook: '73 formats in, one format out',
+      summary: 'Every brand of GPS device sends data in a different format. This system reads them and gives every app the same kind of data.',
+      outcome: { value: '73', unit: 'formats', label: 'from many GPS device brands, read by one system' }, scale: { value: '4', label: 'formats already used with real devices' },
+      before: 'All device data went through a rented service with a monthly bill.',
+      after: 'The system is our own and runs on our own server.',
+      points: ['Built the readers and tested them with sample messages from every format.', 'Made rules, zones and data delivery adjustable from the screen.', 'Built a screen with the raw code, the result and the delivery record side by side, so faults are easy to find.'],
+      stack: STACK.hub,
+    },
+    {
+      id: 'pipeline', tag: 'I wrote the code myself. In testing since December 2026', title: 'New GPS data\u00a0receiver', hook: 'Store first, then answer',
+      summary: 'GPS devices delete their data once the server answers. The new receiver answers only after the data is really stored.',
+      outcome: { value: '236 of 236', unit: 'tests', label: 'passed by the Rust version, the same as the Python version' }, scale: { value: '2', label: 'receivers run at the same time to be compared' },
+      before: 'If a server answers before the data is stored, the device deletes its copy and that position can be lost.',
+      after: 'If the database is down, positions wait in the queue. The data is late, but it arrives.',
+      points: ['Rewrote the relay from Python to Rust, then ran the same tests on both until all of them passed.', 'Built a new reader with the same output, so other apps did not have to change.', 'Sent every message to two readers. The old one is switched off only when the results always match.'],
+      stack: STACK.pipeline,
+      stages: [{ name: 'The path of one GPS point', steps: [{ label: 'Received', detail: 'A program written in Rust holds the connection and copies every message.' }, { label: 'Read', detail: 'Three device formats become one.' }, { label: 'Stored', detail: 'The point goes into the Kafka queue. Only then does the device get an answer.' }, { label: 'Archived', detail: 'History is written to the ClickHouse database, apart from the live map.' }] }],
+    },
+    {
+      id: 'rekap', tag: 'My own product, in use', title: 'rekapmbg.id', hook: 'An app for school meal kitchens',
+      summary: 'Shopping, cooking, delivery, finance and reports in one place.',
+      outcome: { value: '1', unit: 'person', label: 'designs, builds and sells it' }, scale: { value: '84+', label: 'changes released' },
+      points: ['Built the ingredient sums from the menu and the number of meals, which come straight off the stock.', 'Built the records for shopping, deliveries to schools and financial reports.', 'Tested every flow from start to finish, because the money has to add up.'],
+      stack: STACK.rekap, link: { label: 'Open rekapmbg.id', href: REKAP_URL },
+    },
+  ],
+  footer: { credits: 'Satellite images: Esri, Maxar, Earthstar Geographics. Relief: SRTM, GMTED2010, ETOPO1. Face points: MediaPipe.', copy: '© 2026 Ridzky Guntur Nuriawan' },
+};

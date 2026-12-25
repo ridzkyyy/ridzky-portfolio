@@ -1,0 +1,37 @@
+.road { position: relative; overflow: hidden; border-radius: calc(var(--r) + 4px); background: #000; isolation: isolate; }
+.road video { width: 100%; aspect-ratio: 1280 / 554; object-fit: cover; cursor: pointer; }
+.road::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 0 var(--red); transition: box-shadow .35s var(--out); pointer-events: none; }
+.road.alarm::after { box-shadow: inset 0 0 0 6px var(--red); }
+.road-top { position: absolute; left: clamp(16px, 2vw, 32px); top: clamp(16px, 2vw, 32px); display: flex; align-items: baseline; gap: 8px; font-weight: 500; text-shadow: 0 2px 18px rgba(0, 0, 0, .5); }
+.road-top b { font-weight: 500; font-size: clamp(54px, 6.6vw, 112px); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.road-alarm { align-self: center; margin-left: 10px; padding: 9px 16px; border-radius: 99px; background: var(--red); text-shadow: none; opacity: 0; transform: translateY(8px) scale(.94); transition: opacity .2s, transform .4s var(--out); }
+.alarm .road-alarm { opacity: 1; transform: none; }
+.road-bottom { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 300px); gap: clamp(16px, 2.2vw, 36px); align-items: center; padding: 70px clamp(16px, 2vw, 32px) clamp(16px, 1.8vw, 28px); background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .82)); }
+.brake { display: grid; place-items: center; width: clamp(88px, 8vw, 124px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: var(--ink); font-weight: 600; font-size: clamp(17px, 1.4vw, 22px); text-align: center; line-height: 1.1; box-shadow: 0 10px 40px rgba(0, 0, 0, .4); transition: transform .18s var(--out), background .2s, color .2s; }
+.brake[data-stage=drive] { background: var(--red); color: #fff; }
+.brake[data-used] { background: rgba(255, 255, 255, .22); color: #fff; }
+.brake[data-stage=done] { background: #fff; color: var(--ink); }
+.brake:hover { transform: scale(1.04); }
+.brake:active { transform: scale(.93); }
+.track { position: relative; height: 92px; }
+.track svg { position: absolute; inset: 34px 0 0; width: 100%; height: 58px; overflow: visible; }
+.track path { fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.track .hot { stroke: var(--red); stroke-width: 4; transition: opacity .2s; }
+.track > i { position: absolute; top: 30px; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 9px; background: #fff; }
+.track input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.track:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 6px; border-radius: 8px; }
+.flag { position: absolute; top: 0; bottom: 0; padding-left: 8px; border-left: 3px solid var(--red); font-size: 15px; font-weight: 500; line-height: 1.25; white-space: nowrap; }
+.at-you { padding-top: 20px; border-color: var(--gold); color: var(--gold); }
+.flag.at-alarm { color: #ff9a8d; }
+.road-say { font-size: 17px; line-height: 1.4; }
+
+@media (max-width: 800px) {
+  .road { margin: 0 calc(var(--x) * -1 + 8px); }
+  .road video { aspect-ratio: 4 / 5; object-position: 57% 50%; }
+  .road-top { flex-wrap: wrap; }
+  .road-bottom { grid-template-columns: 1fr; gap: 12px; justify-items: center; text-align: center; padding-top: 90px; }
+  .brake { order: 2; width: 104px; }
+  .track { order: 1; width: 100%; height: 78px; text-align: left; }
+  .track svg { height: 44px; }
+  .road-say { order: 3; min-height: 2.8em; }
+}
