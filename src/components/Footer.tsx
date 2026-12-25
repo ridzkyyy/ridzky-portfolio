@@ -1,27 +1,20 @@
 import { EMAIL, GITHUB, LINKEDIN } from '../i18n/content';
 import { useLang } from '../i18n/lang';
-import { ShaderField } from './ShaderField';
+import { CLOSE } from '../truck/chapters';
+import { groundOf } from '../truck/ground';
 
 export function Footer() {
   const { t } = useLang();
   return (
-    <footer className="end night" id="contact">
-      <ShaderField colors={['#0e5e66', '#24196a', '#3fd2c7']} background="#0a0f14" focus={[0.78, 0.2]} />
-      <div className="wrap contact reveal">
+    <footer className="end" id="contact" style={groundOf(CLOSE)}>
+      <div className="wrap">
         <h2>{t.contact.title}</h2>
         <p>{t.contact.text}</p>
-        <div className="actions">
-          <a className="button button-light" href={`mailto:${EMAIL}`}>
-            {t.contact.email}
-          </a>
-          <a className="mail" href={`mailto:${EMAIL}`}>
-            {EMAIL}
-          </a>
-        </div>
-      </div>
-      <div className="wrap footer-line">
-        <span>{t.footer.copy}</span>
-        <span className="footer-links">
+        <a className="mail" href={`mailto:${EMAIL}`}>
+          {EMAIL}
+        </a>
+        <div className="end-line">
+          <span>{t.footer.copy}</span>
           <a href={GITHUB} target="_blank" rel="noopener noreferrer">
             GitHub
           </a>
@@ -31,8 +24,7 @@ export function Footer() {
           <a href="https://instagram.com/ridzkygn" target="_blank" rel="noopener noreferrer">
             Instagram
           </a>
-        </span>
-        <span>{t.footer.credit}</span>
+        </div>
       </div>
     </footer>
   );

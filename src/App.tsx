@@ -1,27 +1,19 @@
-import { Hero } from './components/Hero';
-import { TopBar } from './components/TopBar';
-import { CasePage } from './components/CasePage';
 import { useEffect } from 'react';
-import { useHashRoute } from './routing/useHashRoute';
-import { Work } from './components/Work';
-import { Projects } from './components/Projects';
-import { Impact } from './components/Impact';
 import { About } from './components/About';
+import { CasePage } from './components/CasePage';
 import { Footer } from './components/Footer';
-import { useLang } from './i18n/lang';
-import { useReveal } from './motion/useReveal';
-import { useSpotlight } from './motion/useSpotlight';
+import { Journey } from './components/Journey';
+import { Projects } from './components/Projects';
+import { TopBar } from './components/TopBar';
+import { useHashRoute } from './routing/useHashRoute';
 
 export default function App() {
-  const { lang } = useLang();
   const { hash, caseId } = useHashRoute();
-  useReveal(`${lang}${caseId ?? ''}`);
-  useSpotlight();
 
   // A case opens at its top; a section anchor scrolls once the home page has rendered.
   useEffect(() => {
     if (caseId) {
-      scrollTo(0, 0);
+      scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
     const target = hash ? document.getElementById(hash.slice(1)) : null;
@@ -30,19 +22,14 @@ export default function App() {
 
   return (
     <>
-      <div className="progress" aria-hidden="true" />
-      <TopBar key={caseId ?? 'home'} />
+      <TopBar />
       {caseId ? (
         <CasePage id={caseId} />
       ) : (
         <>
-          <Hero />
-          <main>
-            <Work />
-            <Projects />
-            <Impact />
-            <About />
-          </main>
+          <Journey />
+          <Projects />
+          <About />
         </>
       )}
       <Footer />
