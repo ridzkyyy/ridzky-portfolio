@@ -41,6 +41,6 @@ export const WORK: Record<WorkId, Entry> = entries;
 export const workIds = Object.keys(entries) as WorkId[];
 
 export const TALL = new Set([
-  'erp-deal', 'erp-quote', 'erp-plan', 'erp-stock', 'erp-unit', 'erp-handover', 'erp-invoice', 'erp-renewal', 'erp-people', 'erp-hire', 'erp-safe', 'erp-help', 'erp-bot',
+  'erp-deal', 'erp-quote', 'erp-plan', 'erp-stock', 'erp-unit', 'erp-handover', 'erp-invoice', 'erp-renewal', 'erp-people', 'erp-hire', 'erp-safe', 'erp-bot',
   'harvest-foreman', 'idle', 'console', 'wedding', 'video-prestart',
 ]);
