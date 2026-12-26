@@ -1,4 +1,4 @@
-export type Lit = number | null; // null while the list is closed
+export type Lit = number | null;
 export interface Move { lit: Lit; pick?: number }
 
 export function press(key: string, lit: Lit, at: number, size: number): Move | null {
