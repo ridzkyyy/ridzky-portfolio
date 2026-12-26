@@ -1,6 +1,6 @@
 export const EMAIL = 'ridzkyguntur12@gmail.com';
 export const LINKS = [
-  { label: 'LinkedIn', href: 'https://id.linkedin.com/in/ridzky-guntur-nuriawan-10346a1bb' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/ridzky-guntur-nuriawan' },
   { label: 'GitHub', href: 'https://github.com/ridzkyyy' },
   { label: 'Instagram', href: 'https://instagram.com/ridzkygn' },
 ];
