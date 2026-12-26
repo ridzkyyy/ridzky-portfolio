@@ -271,7 +271,7 @@ export const en: Content = {
     title: 'Is there something you want built? Tell me about it.',
     have: 'I have', want: 'and I want to', end: '.',
     things: { farm: 'a farm', kitchen: 'a kitchen', fleet: 'a fleet of trucks', office: 'an office', mine: 'a mine', shop: 'a shop', event: 'an event' },
-    wants: ['know which part loses\u00a0money', 'stop using\u00a0Excel', 'see everything on a\u00a0map', 'get automatic\u00a0reports', 'get an alarm before it is too\u00a0late', 'try\u00a0AI'],
+    wants: ['know which part loses money', 'stop using Excel', 'see everything on a map', 'get automatic reports', 'get an alarm before it is too late', 'try AI'],
     example: 'An example from my projects', send: 'Send by email', copy: 'Copy the email address', copied: 'Address copied', subject: 'Hello Ridzky',
     body: (a, b) => `Hello Ridzky,\n\nI have ${a} and I want to ${b}.\n\nHere is the story:\n`,
     or: 'Or through',

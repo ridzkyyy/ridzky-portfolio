@@ -271,7 +271,7 @@ export const id: Content = {
     title: 'Ada yang ingin dibuat? Ceritakan saja.',
     have: 'Saya punya', want: 'dan ingin', end: '.',
     things: { farm: 'kebun', kitchen: 'dapur', fleet: 'armada truk', office: 'kantor', mine: 'tambang', shop: 'toko', event: 'acara' },
-    wants: ['tahu bagian mana yang\u00a0rugi', 'berhenti memakai\u00a0Excel', 'melihat semuanya di\u00a0peta', 'punya laporan\u00a0otomatis', 'mendapat alarm sebelum\u00a0terlambat', 'mencoba\u00a0AI'],
+    wants: ['tahu bagian mana yang rugi', 'berhenti memakai Excel', 'melihat semuanya di peta', 'punya laporan otomatis', 'mendapat alarm lebih awal', 'mencoba AI'],
     example: 'Contoh dari proyek saya', send: 'Kirim lewat email', copy: 'Salin alamat email', copied: 'Alamat tersalin', subject: 'Halo Ridzky',
     body: (a, b) => `Halo Ridzky,\n\nSaya punya ${a} dan ingin ${b}.\n\nCeritanya begini:\n`,
     or: 'Atau lewat',

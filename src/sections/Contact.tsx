@@ -4,6 +4,8 @@ import { EMAIL, LINKS } from '../i18n/shared';
 import type { Thing } from '../i18n/types';
 import { calm, carry, near } from '../lib';
 import { WORK, type WorkId } from '../work';
+import { Choice } from './Choice';
+import type { Lit } from './listbox';
 import { Picture } from './Picture';
 import { Viewer } from './Viewer';
 import './contact.css';
@@ -14,7 +16,8 @@ const things = Object.keys(EXAMPLES) as Thing[];
 export function Contact() {
   const { t } = useLang(), c = t.contact, pairs = c.wants.length;
   const box = useRef<HTMLElement>(null), shot = useRef<HTMLButtonElement>(null);
-  const [thing, setThing] = useState(0), [want, setWant] = useState(0), [own, setOwn] = useState(false), [open, setOpen] = useState(false), [copied, setCopied] = useState(false);
+  const [thing, setThing] = useState(0), [want, setWant] = useState(0), [own, setOwn] = useState(false), [open, setOpen] = useState(false), [copied, setCopied] = useState(false), [look, setLook] = useState<Lit>(null);
+  const seen = look ?? thing;
 
   useEffect(() => {
     if (own || calm()) return;
@@ -29,10 +32,10 @@ export function Contact() {
   return (
     <section className="part contact" id="contact" ref={box}>
       <h2>{c.title}</h2>
-      <p className="contact-line" onPointerDown={() => setOwn(true)} onFocus={() => setOwn(true)}>
-        <span>{c.have} <Choice label={c.have} list={things.map((k) => c.things[k])} at={thing} onPick={setThing} /></span>{' '}
-        <span>{c.want} <Choice label={c.want} list={c.wants} at={want} end={c.end} onPick={setWant} /></span>
-      </p>
+      <div className="contact-line" onPointerDown={() => setOwn(true)} onFocus={() => setOwn(true)}>
+        <Choice label={c.have} list={things.map((k) => c.things[k])} at={thing} onPick={setThing} onLight={setLook} />
+        <Choice label={c.want} list={c.wants} at={want} end={c.end} onPick={setWant} />
+      </div>
       <div className="contact-in">
         <div className="contact-ways">
           <a className="button" href={mail}>{c.send}</a>
@@ -40,23 +43,14 @@ export function Contact() {
           <p>{c.or} {LINKS.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</p>
         </div>
         <div className="contact-example">
-          <button className="reel-shot" ref={shot} aria-label={`${t.wall.large}: ${examples[thing].name}`} onClick={() => { setOwn(true); void carry(shot.current, () => setOpen(true)); }}>
-            {examples.map((e, i) => <span key={e.picture} className={i === thing ? 'on' : ''}><Picture name={e.picture} alt="" sizes="(max-width: 900px) 92vw, 46vw" /></span>)}
+          <button className="reel-shot" ref={shot} aria-label={`${t.wall.large}: ${examples[seen].name}`} onClick={() => { setOwn(true); void carry(shot.current, () => setOpen(true)); }}>
+            {examples.map((e, i) => <span key={e.picture} className={i === seen ? 'on' : ''}><Picture name={e.picture} alt="" sizes="(max-width: 900px) 92vw, 46vw" /></span>)}
           </button>
-          <p><span>{c.example}</span><b key={thing}>{examples[thing].name}</b></p>
+          <p><span>{c.example}</span><b key={seen}>{examples[seen].name}</b></p>
         </div>
       </div>
       <footer className="foot"><p>{t.footer.copy}</p><p>{t.footer.credits}</p></footer>
-      {open && <Viewer shots={[examples[thing]]} onClose={() => void carry(null, () => setOpen(false), () => shot.current)} />}
+      {open && <Viewer shots={[examples[seen]]} onClose={() => void carry(null, () => setOpen(false), () => shot.current)} />}
     </section>
-  );
-}
-
-function Choice({ label, list, at, end = '', onPick }: { label: string; list: string[]; at: number; end?: string; onPick: (i: number) => void }) {
-  return (
-    <span className="choice">
-      <b key={at}>{list[at]}</b>{end}
-      <select aria-label={label} value={at} onChange={(e) => onPick(+e.target.value)}>{list.map((v, i) => <option key={v} value={i}>{v}</option>)}</select>
-    </span>
   );
 }
