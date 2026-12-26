@@ -83,7 +83,7 @@ export interface Content {
       guess: string; picks: string; second: (n: string) => string; play: string; pause: string; steps: Step[];
     };
     history: {
-      title: string; text: string; lines: Record<Line, string>; old: string; kinds: Record<Kind, string>; of: (clips: string) => string; best: string; held: string;
+      title: string; text: string; lines: Record<Line, string>; kinds: Record<Kind, string>; best: string; held: string;
       versions: Record<Version, { name: string; when: string; what: string } & Record<Line, string>>;
     };
     othersTitle: string; others: { id: string; name: string; facts: string; what: string; next: string }[];

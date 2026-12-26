@@ -1,3 +1,5 @@
+import { mix } from '../lib';
+
 export type Clip = 'closed' | 'blink' | 'yawn' | 'smoke';
 
 interface Entry {
@@ -15,8 +17,9 @@ export const clipIds = Object.keys(CLIPS) as Clip[];
 export const FPS = 20;
 
 export interface Reading {
-  values: number[];
-  points: number[][];
+  eye: number[];
+  mouth: number[];
+  pose: [yaw: number, pitch: number, roll: number, right: number, down: number][];
 }
 const kept = new Map<Clip, Promise<Reading>>();
 export function reading(id: Clip) {
@@ -24,13 +27,11 @@ export function reading(id: Clip) {
   return kept.get(id)!;
 }
 
-export function pointsAt({ points }: Reading, at: number) {
-  const a = points[at >> 1], b = points[Math.min((at + 1) >> 1, points.length - 1)];
-  return a.map((v, i) => (v + b[i]) / 2);
+export function between(list: number[], at: number) {
+  const i = Math.min(Math.floor(at), list.length - 1);
+  return mix(list[i], list[Math.min(i + 1, list.length - 1)], at - i) / 100;
 }
-
-export function ring(p: number[], from: number, to: number) {
-  const n = to - from, at = (i: number, k: number) => p[(from + ((i + n) % n)) * 2 + k];
-  const near = (i: number, by: number) => [0, 1].map((k) => (at(i, k) + (at(i + by, k) - at(i - by, k)) / 6).toFixed(1)).join(' ');
-  return `M${at(0, 0)} ${at(0, 1)}${Array.from({ length: n }, (_, i) => `C${near(i, 1)} ${near(i + 1, -1)} ${at(i + 1, 0)} ${at(i + 1, 1)}`).join('')}Z`;
+export function poseAt({ pose }: Reading, at: number) {
+  const i = Math.min(Math.floor(at / 2), pose.length - 1), a = pose[i], b = pose[Math.min(i + 1, pose.length - 1)];
+  return a.map((v, k) => mix(v, b[k], at / 2 - i) / 100);
 }

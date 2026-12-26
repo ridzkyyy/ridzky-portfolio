@@ -40,10 +40,17 @@ export function pose(out: Float32Array, shut: number, wide: number) {
     const x = rest[i * 3], y = rest[i * 3 + 1];
     if (lower.has(i)) { const c = 1 - Math.min(1, Math.abs(x) / 2.7) ** 2.4; out[i * 3 + 1] -= wide * 3.1 * c; out[i * 3 + 2] -= wide * 0.5 * c; out[i * 3] *= 1 - 0.13 * wide; continue; }
     if (upper.has(i)) out[i * 3 + 1] += wide * 0.32 * (1 - (x / 2.4) ** 2);
+    if (y > LINE && y < LINE + 1 && Math.abs(x) < 2.45) continue;
     if (y < LINE + 1) { const w = smooth((LINE + 0.6 - y) / (1 + Math.abs(x) * 0.75)) * (1 - 0.35 * smooth((Math.abs(x) - 3.5) / 4)); out[i * 3 + 1] -= wide * 3.1 * w; out[i * 3 + 2] -= wide * 0.9 * w; }
     else if (y > 3.4) out[i * 3 + 1] += wide * 0.35 * smooth((y - 3.4) / 1.4) * smooth((7.5 - y) / 2);
   }
   return out;
+}
+
+const find = (goal: number, top: number, measure: (k: number) => number) => { let low = 0, high = top; for (let i = 0; i < 12; i++) { const k = (low + high) / 2; if (measure(k) < goal) low = k; else high = k; } return high; };
+export function fit(out: Float32Array, eye: number, mouth: number) {
+  const wide = find(mouth, 1.25, (k) => mouthOpen(pose(out, 0, k))), open = find(eye, 1.35, (k) => eyeOpen(pose(out, 1 - k, wide)));
+  return pose(out, 1 - open, wide);
 }
 
 export type Look = 'calm' | 'blink' | 'asleep' | 'yawn';

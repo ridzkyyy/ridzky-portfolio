@@ -6,8 +6,8 @@ export function History() {
   const { t, num } = useLang(), h = t.models.history;
   const [line, setLine] = useState<Line>('yawn'), [at, setAt] = useState(HISTORY.length - 1);
   const v = HISTORY[at], text = h.versions[v.id], mark = v.mark?.[line];
-  const show = (p: Pair, n: number) => (p.kind === 'score' ? num(n) : p.of === 1 ? `${Math.round(n * 100)}%` : num(n));
-  const names = (p: Pair) => [p.than === 'old' ? h.old : h.versions[p.than].name, text.name];
+  const show = (p: Pair, n: number) => (p.kind === 'score' ? num(n) : `${n}%`);
+  const names = (p: Pair) => [h.versions[p.than].name, text.name];
   return (
     <div className="history">
       <div className="ai-head"><h3>{h.title}</h3><p>{h.text}</p></div>
@@ -30,7 +30,7 @@ export function History() {
         <div className="pairs">
           {v[line].map((p) => (
             <figure key={p.kind}>
-              <figcaption>{h.kinds[p.kind]}{p.of > 1 && `, ${h.of(num(p.of))}`}</figcaption>
+              <figcaption>{h.kinds[p.kind]}</figcaption>
               {[p.was, p.now].map((n, i) => (
                 <div key={i} className={i ? 'now' : 'was'}>
                   <span>{names(p)[i]}</span>

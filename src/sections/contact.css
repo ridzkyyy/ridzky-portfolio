@@ -1,14 +1,7 @@
 .contact { padding-bottom: 28px; }
 .contact h2 { font-size: clamp(24px, 2vw, 32px); letter-spacing: -.025em; }
-.contact-line { margin-top: .3em; min-height: 3.42em; font-size: clamp(40px, 6.1vw, 100px); font-weight: 500; letter-spacing: -.048em; line-height: 1.14; }
-.contact-line > span { position: relative; display: block; color: rgba(255, 255, 255, .6); }
-.choice { color: #fff; }
-.choice b { font-weight: inherit; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: .055em; text-underline-offset: .13em; animation: swap .5s var(--out); }
-.contact-line > span:hover b { color: var(--gold); }
+.contact-line { margin-top: .3em; min-height: 3.42em; font-size: clamp(40px, 6.1vw, 100px); font-weight: 500; letter-spacing: -.048em; line-height: 1.14; text-wrap: pretty; }
 @keyframes swap { from { opacity: 0; } }
-.choice::after { content: ""; display: inline-block; width: .3em; height: .3em; margin: 0 .1em 0 .22em; vertical-align: .16em; border: solid var(--gold); border-width: 0 .07em .07em 0; transform: rotate(45deg); }
-.choice select { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 18px; color: var(--ink); }
-.choice:has(select:focus-visible) { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 10px; }
 .contact-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 110px); align-items: start; margin-top: clamp(30px, 3.2vw, 52px); }
 .contact-ways { display: grid; justify-items: start; gap: 22px; }
 .contact-ways .button { min-height: 62px; padding: 0 32px; font-size: 20px; background: var(--gold); }
@@ -31,7 +24,7 @@
 .foot p:last-child { max-width: 58em; text-align: right; }
 
 @media (max-width: 900px) {
-  .contact-line { font-size: clamp(40px, 11.4vw, 80px); min-height: 5.8em; }
+  .contact-line { font-size: clamp(36px, min(11.4vw, 13vh), 80px); min-height: 5.8em; }
   .contact-in { grid-template-columns: 1fr; }
   .contact-ways .button { width: 100%; justify-content: center; }
   .contact-example .reel-shot { margin: 0 calc(var(--x) * -1 + 8px); width: calc(100% + var(--x) * 2 - 16px); }
